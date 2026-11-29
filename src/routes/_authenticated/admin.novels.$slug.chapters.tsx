@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -441,24 +442,25 @@ function AdminChaptersPage() {
   const allSelected = visible.length > 0 && visible.every((c) => selectedIds.includes(c.id));
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100">
-      <header className="border-b border-slate-800 bg-[#121822]">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-card">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-3 max-w-6xl px-4 py-3">
+          <ThemePicker />
           <div className="flex items-center gap-3">
-            <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-white">
+            <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" /> Novels
             </Link>
-            <span className="text-slate-600">/</span>
-            <span className="text-sm font-medium text-white truncate max-w-xs">{novel?.title ?? slug}</span>
+            <span className="text-muted-foreground">/</span>
+            <span className="text-sm font-medium text-foreground truncate max-w-xs">{novel?.title ?? slug}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => setLlmOpen(true)} className="border-slate-700 gap-1.5 text-xs">
+            <Button size="sm" variant="outline" onClick={() => setLlmOpen(true)} className="border-border gap-1.5 text-xs">
               <Settings2 className="h-3.5 w-3.5" /> LM Studio Settings
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="border-slate-700 gap-1.5 text-xs">
+            <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="border-border gap-1.5 text-xs">
               <Download className="h-3.5 w-3.5" /> Import Chapters
             </Button>
-            <Button size="sm" onClick={() => setAddOpen(true)} className="bg-blue-600 hover:bg-blue-500 text-white gap-1.5 text-xs">
+            <Button size="sm" onClick={() => setAddOpen(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 text-xs">
               <Plus className="h-3.5 w-3.5" /> Add Chapter
             </Button>
           </div>
@@ -472,16 +474,16 @@ function AdminChaptersPage() {
               value={search}
               onChange={(e) => (setSearch(e.target.value), setPage(0))}
               placeholder="Search chapter # or title..."
-              className="w-56 bg-slate-900 border-slate-700 text-sm"
+              className="w-56 bg-background border-border text-sm"
             />
-            <div className="inline-flex rounded-lg border border-slate-800 bg-[#121822] p-0.5 text-xs">
+            <div className="inline-flex rounded-lg border border-border bg-card p-0.5 text-xs">
               {(["all", "translated", "untranslated"] as const).map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setFilter(f)}
                   className={`rounded-md px-2.5 py-1 capitalize ${
-                    filter === f ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                    filter === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {f}
@@ -490,18 +492,18 @@ function AdminChaptersPage() {
             </div>
           </div>
 
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-muted-foreground">
             Showing {visible.length ? safePage * PAGE_SIZE + 1 : 0}–{safePage * PAGE_SIZE + visible.length} of {filtered.length} ({chapters.length} total)
             {pageCount > 1 && (
               <span className="ml-3 inline-flex items-center gap-1">
-                <button type="button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} className="rounded border border-slate-700 px-2 py-0.5 disabled:opacity-40">Prev</button>
-                <select aria-label="Chapter range" value={safePage} onChange={(e) => setPage(Number(e.target.value))} className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-white">
+                <button type="button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} className="rounded border border-border px-2 py-0.5 disabled:opacity-40">Prev</button>
+                <select aria-label="Chapter range" value={safePage} onChange={(e) => setPage(Number(e.target.value))} className="rounded border border-border bg-background px-1.5 py-0.5 text-foreground">
                   {Array.from({ length: pageCount }, (_, i) => {
                     const a = filtered[i * PAGE_SIZE]?.number; const b = filtered[Math.min(filtered.length, (i + 1) * PAGE_SIZE) - 1]?.number;
                     return <option key={i} value={i}>Ch. {a}–{b}</option>;
                   })}
                 </select>
-                <button type="button" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)} className="rounded border border-slate-700 px-2 py-0.5 disabled:opacity-40">Next</button>
+                <button type="button" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)} className="rounded border border-border px-2 py-0.5 disabled:opacity-40">Next</button>
               </span>
             )}
           </div>
@@ -509,14 +511,14 @@ function AdminChaptersPage() {
 
         {/* Bulk Actions + Bulk Translate Bar */}
         {(selectedIds.length > 0 || bulkTranslating) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-blue-200">{selectedIds.length} selected</span>
+              <span className="font-semibold text-primary">{selectedIds.length} selected</span>
               <select
                 value={translateEngine}
                 onChange={(e) => setTranslateEngine(e.target.value as TranslationEngine)}
                 disabled={bulkTranslating}
-                className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
               >
                 {(Object.keys(ENGINE_LABELS) as TranslationEngine[]).map((k) => (
                   <option key={k} value={k}>{ENGINE_LABELS[k]}</option>
@@ -528,7 +530,7 @@ function AdminChaptersPage() {
                   <Square className="h-3 w-3" /> Stop
                 </Button>
               ) : (
-                <Button size="sm" onClick={handleBulkTranslate} className="h-7 bg-emerald-600 hover:bg-emerald-500 text-white gap-1 text-xs">
+                <Button size="sm" onClick={handleBulkTranslate} className="h-7 bg-success hover:bg-success/90 text-success-foreground gap-1 text-xs">
                   <Languages className="h-3.5 w-3.5" /> Bulk Translate
                 </Button>
               )}
@@ -550,9 +552,9 @@ function AdminChaptersPage() {
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#121822]">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 bg-slate-900/60 text-xs uppercase text-slate-400">
+            <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="p-3 w-10">
                   <input
@@ -568,14 +570,14 @@ function AdminChaptersPage() {
                 <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-border/80">
               {isLoading ? (
-                <tr><td colSpan={6} className="p-6 text-center text-slate-400">Loading chapters...</td></tr>
+                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Loading chapters...</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={6} className="p-6 text-center text-slate-400">No chapters found.</td></tr>
+                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No chapters found.</td></tr>
               ) : (
                 visible.map((ch) => (
-                  <tr key={ch.id} className="hover:bg-slate-900/40">
+                  <tr key={ch.id} className="hover:bg-background/40">
                     <td className="p-3">
                       <input
                         type="checkbox"
@@ -587,33 +589,33 @@ function AdminChaptersPage() {
                         }
                       />
                     </td>
-                    <td className="p-3 tabular-nums text-slate-300">{ch.number}</td>
-                    <td className="p-3 font-medium text-white">{ch.title}</td>
+                    <td className="p-3 tabular-nums text-foreground">{ch.number}</td>
+                    <td className="p-3 font-medium text-foreground">{ch.title}</td>
                     <td className="p-3">
                       {ch.content_translated ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">Translated</span>
+                        <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">Translated</span>
                       ) : (
-                        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-400">Original only</span>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Original only</span>
                       )}
                     </td>
-                    <td className="p-3 text-xs tabular-nums text-slate-400">
+                    <td className="p-3 text-xs tabular-nums text-muted-foreground">
                       {ch.content_original && <div>Orig: {formatTextLength(ch.content_original)}</div>}
                       {ch.content_translated && <div>Trans: {formatTextLength(ch.content_translated)}</div>}
-                      {!ch.content_original && !ch.content_translated && <span className="text-red-400">Empty</span>}
+                      {!ch.content_original && !ch.content_translated && <span className="text-destructive">Empty</span>}
                     </td>
                     <td className="p-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <Link
                           to="/admin/novels/$slug/chapters/$chapterId"
                           params={{ slug, chapterId: ch.id }}
-                          className="inline-flex items-center gap-1 rounded-md bg-blue-600/20 px-2.5 py-1 text-xs font-medium text-blue-300 hover:bg-blue-600/30"
+                          className="inline-flex items-center gap-1 rounded-md bg-primary/20 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/30"
                         >
                           <Edit3 className="h-3.5 w-3.5" /> Edit / Fetch / Translate
                         </Link>
                         <Link
                           to="/novel/$slug/chapter/$number"
                           params={{ slug, number: String(ch.number) }}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                           title="Read chapter"
                         >
                           <ExternalLink className="h-4 w-4" />
@@ -625,7 +627,7 @@ function AdminChaptersPage() {
                               deleteMutation.mutate([ch.id]);
                             }
                           }}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-red-950 hover:text-red-400"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           title="Delete chapter"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -647,7 +649,7 @@ function AdminChaptersPage() {
 
       {/* Add Chapter Modal */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="bg-[#121822] border-slate-800 text-slate-100">
+        <DialogContent className="bg-card border-border text-foreground">
           <DialogHeader><DialogTitle>Add Chapter</DialogTitle></DialogHeader>
           <form
             onSubmit={(e) => {
@@ -665,21 +667,21 @@ function AdminChaptersPage() {
                   value={newNum}
                   onChange={(e) => setNewNum(e.target.value)}
                   placeholder={String(chapters.length + 1)}
-                  className="mt-1 bg-slate-900 border-slate-700"
+                  className="mt-1 bg-background border-border"
                 />
               </div>
               <div>
                 <Label>Title</Label>
-                <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="mt-1 bg-slate-900 border-slate-700" required />
+                <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="mt-1 bg-background border-border" required />
               </div>
             </div>
             <div>
               <Label>Original Content</Label>
-              <Textarea value={newOriginal} onChange={(e) => setNewOriginal(e.target.value)} rows={8} className="mt-1 bg-slate-900 border-slate-700" />
+              <Textarea value={newOriginal} onChange={(e) => setNewOriginal(e.target.value)} rows={8} className="mt-1 bg-background border-border" />
             </div>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setAddOpen(false)} className="border-slate-700">Cancel</Button>
-              <Button type="submit" disabled={addChapterMutation.isPending} className="bg-blue-600 hover:bg-blue-500 text-white">Add Chapter</Button>
+              <Button type="button" variant="outline" onClick={() => setAddOpen(false)} className="border-border">Cancel</Button>
+              <Button type="submit" disabled={addChapterMutation.isPending} className="bg-primary hover:bg-primary/90 text-primary-foreground">Add Chapter</Button>
             </div>
           </form>
         </DialogContent>
@@ -689,25 +691,25 @@ function AdminChaptersPage() {
       <Dialog open={importOpen} onOpenChange={setImportOpen}>
         <DialogContent className="admin-tools-shell max-h-[90vh] overflow-y-auto max-w-xl bg-admin-surface border-admin-border text-admin-foreground">
           <DialogHeader><DialogTitle>Chapter Importer</DialogTitle></DialogHeader>
-          <div className="flex gap-2 border-b border-slate-800 pb-3 text-xs">
+          <div className="flex gap-2 border-b border-border pb-3 text-xs">
             <button
               type="button"
               onClick={() => setImportTab("url")}
-              className={`rounded-md px-3 py-1.5 font-medium ${importTab === "url" ? "bg-blue-600 text-white" : "bg-slate-900 text-slate-400"}`}
+              className={`rounded-md px-3 py-1.5 font-medium ${importTab === "url" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"}`}
             >
               Fetch from URL(s)
             </button>
             <button
               type="button"
               onClick={() => setImportTab("crawl")}
-              className={`rounded-md px-3 py-1.5 font-medium ${importTab === "crawl" ? "bg-blue-600 text-white" : "bg-slate-900 text-slate-400"}`}
+              className={`rounded-md px-3 py-1.5 font-medium ${importTab === "crawl" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"}`}
             >
               Auto-Crawl
             </button>
             <button
               type="button"
               onClick={() => setImportTab("csv")}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 font-medium ${importTab === "csv" ? "bg-blue-600 text-white" : "bg-slate-900 text-slate-400"}`}
+              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 font-medium ${importTab === "csv" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"}`}
             >
               <Upload className="h-3.5 w-3.5" /> Import CSV Export
             </button>
@@ -721,46 +723,46 @@ function AdminChaptersPage() {
           </>}
           {importTab === "crawl" ? (
             <div className="space-y-3">
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Starts at the first chapter and keeps following the &quot;Next Chapter&quot; link until it reaches the limit or the last chapter.
               </p>
               <div>
                 <Label>First chapter URL</Label>
-                <Input value={crawlStartUrl} onChange={(e) => setCrawlStartUrl(e.target.value)} placeholder="https://example.com/novel/chapter-1" className="mt-1 bg-slate-900 border-slate-700" />
+                <Input value={crawlStartUrl} onChange={(e) => setCrawlStartUrl(e.target.value)} placeholder="https://example.com/novel/chapter-1" className="mt-1 bg-background border-border" />
               </div>
               <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
                 <div>
                   <Label>Crawler Engine</Label>
-                  <select value={scraperEngine} onChange={(e) => setScraperEngine(e.target.value as ScraperEngine)} className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white">
+                  <select value={scraperEngine} onChange={(e) => setScraperEngine(e.target.value as ScraperEngine)} className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground">
                     <option value="fallback">Built-in</option>
                     <option value="firecrawl">Firecrawl</option>
                   </select>
                 </div>
-                <div><Label>Start at Ch. #</Label><Input type="number" value={startChapterNum} onChange={(e) => setStartChapterNum(e.target.value)} className="mt-1 bg-slate-900 border-slate-700" /></div>
-                <div><Label>Max chapters</Label><Input type="number" value={crawlMax} onChange={(e) => setCrawlMax(e.target.value)} className="mt-1 bg-slate-900 border-slate-700" /></div>
-                <div><Label>Delay (seconds)</Label><Input type="number" step="0.5" value={crawlDelay} onChange={(e) => setCrawlDelay(e.target.value)} className="mt-1 bg-slate-900 border-slate-700" /></div>
-                <div><Label>Long pause every</Label><Input type="number" value={crawlPauseEvery} onChange={(e) => setCrawlPauseEvery(e.target.value)} className="mt-1 bg-slate-900 border-slate-700" /></div>
-                <div><Label>Long pause (sec)</Label><Input type="number" value={crawlPauseSecs} onChange={(e) => setCrawlPauseSecs(e.target.value)} className="mt-1 bg-slate-900 border-slate-700" /></div>
+                <div><Label>Start at Ch. #</Label><Input type="number" value={startChapterNum} onChange={(e) => setStartChapterNum(e.target.value)} className="mt-1 bg-background border-border" /></div>
+                <div><Label>Max chapters</Label><Input type="number" value={crawlMax} onChange={(e) => setCrawlMax(e.target.value)} className="mt-1 bg-background border-border" /></div>
+                <div><Label>Delay (seconds)</Label><Input type="number" step="0.5" value={crawlDelay} onChange={(e) => setCrawlDelay(e.target.value)} className="mt-1 bg-background border-border" /></div>
+                <div><Label>Long pause every</Label><Input type="number" value={crawlPauseEvery} onChange={(e) => setCrawlPauseEvery(e.target.value)} className="mt-1 bg-background border-border" /></div>
+                <div><Label>Long pause (sec)</Label><Input type="number" value={crawlPauseSecs} onChange={(e) => setCrawlPauseSecs(e.target.value)} className="mt-1 bg-background border-border" /></div>
               </div>
               {scraperEngine === "firecrawl" && (
-                <div><Label>Firecrawl API Key (optional)</Label><Input type="password" value={firecrawlKey} onChange={(e) => setFirecrawlKey(e.target.value)} placeholder="fc-..." className="mt-1 bg-slate-900 border-slate-700" /></div>
+                <div><Label>Firecrawl API Key (optional)</Label><Input type="password" value={firecrawlKey} onChange={(e) => setFirecrawlKey(e.target.value)} placeholder="fc-..." className="mt-1 bg-background border-border" /></div>
               )}
               <div>
                 <Label>&quot;Next&quot; button text (optional, auto-detected if empty)</Label>
-                <Input value={crawlNextText} onChange={(e) => setCrawlNextText(e.target.value)} placeholder="下一章 / Next Chapter" className="mt-1 bg-slate-900 border-slate-700" />
+                <Input value={crawlNextText} onChange={(e) => setCrawlNextText(e.target.value)} placeholder="下一章 / Next Chapter" className="mt-1 bg-background border-border" />
               </div>
               <div>
                 <Label>Remove lines containing (one per line: ads, watermarks, notes)</Label>
-                <Textarea value={crawlRemove} onChange={(e) => setCrawlRemove(e.target.value)} rows={3} className="mt-1 bg-slate-900 border-slate-700 font-mono text-xs" />
+                <Textarea value={crawlRemove} onChange={(e) => setCrawlRemove(e.target.value)} rows={3} className="mt-1 bg-background border-border font-mono text-xs" />
               </div>
-              {importProgress && <p className="text-xs text-blue-300">{importProgress}</p>}
+              {importProgress && <p className="text-xs text-primary">{importProgress}</p>}
               <div className="flex justify-end gap-2">
                 {importing ? (
-                  <Button type="button" variant="outline" onClick={() => { crawlAbortRef.current = true; }} className="border-slate-700">Stop</Button>
+                  <Button type="button" variant="outline" onClick={() => { crawlAbortRef.current = true; }} className="border-border">Stop</Button>
                 ) : (
-                  <Button type="button" variant="outline" onClick={() => setImportOpen(false)} className="border-slate-700">Close</Button>
+                  <Button type="button" variant="outline" onClick={() => setImportOpen(false)} className="border-border">Close</Button>
                 )}
-                <Button type="button" disabled={importing} onClick={handleAutoCrawl} className="bg-blue-600 hover:bg-blue-500 text-white">
+                <Button type="button" disabled={importing} onClick={handleAutoCrawl} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                   {importing ? "Crawling..." : "Start Crawl"}
                 </Button>
               </div>
@@ -773,7 +775,7 @@ function AdminChaptersPage() {
                   <select
                     value={scraperEngine}
                     onChange={(e) => setScraperEngine(e.target.value as ScraperEngine)}
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground"
                   >
                     <option value="fallback">Built-in Fallback (No 3rd-party)</option>
                     <option value="firecrawl">Firecrawl Service</option>
@@ -785,7 +787,7 @@ function AdminChaptersPage() {
                     type="number"
                     value={startChapterNum}
                     onChange={(e) => setStartChapterNum(e.target.value)}
-                    className="mt-1 bg-slate-900 border-slate-700"
+                    className="mt-1 bg-background border-border"
                   />
                 </div>
               </div>
@@ -798,7 +800,7 @@ function AdminChaptersPage() {
                     value={firecrawlKey}
                     onChange={(e) => setFirecrawlKey(e.target.value)}
                     placeholder="fc-..."
-                    className="mt-1 bg-slate-900 border-slate-700"
+                    className="mt-1 bg-background border-border"
                   />
                 </div>
               )}
@@ -810,22 +812,22 @@ function AdminChaptersPage() {
                   onChange={(e) => setImportUrls(e.target.value)}
                   rows={6}
                   placeholder={"https://example.com/chapter-1\nhttps://example.com/chapter-2"}
-                  className="mt-1 bg-slate-900 border-slate-700 font-mono text-xs"
+                  className="mt-1 bg-background border-border font-mono text-xs"
                 />
               </div>
 
-              {importProgress && <p className="text-xs text-blue-300">{importProgress}</p>}
+              {importProgress && <p className="text-xs text-primary">{importProgress}</p>}
 
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setImportOpen(false)} className="border-slate-700">Cancel</Button>
-                <Button type="button" disabled={importing} onClick={handleUrlImport} className="bg-blue-600 hover:bg-blue-500 text-white">
+                <Button type="button" variant="outline" onClick={() => setImportOpen(false)} className="border-border">Cancel</Button>
+                <Button type="button" disabled={importing} onClick={handleUrlImport} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                   {importing ? "Importing..." : "Start Import"}
                 </Button>
               </div>
             </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Chapters CSV: comma or semicolon delimiters, with quoted multiline content.
               </p>
               <Input
@@ -836,9 +838,9 @@ function AdminChaptersPage() {
                   const file = e.target.files?.[0];
                   if (file) handleCsvUpload(file);
                 }}
-                className="bg-slate-900 border-slate-700 text-xs"
+                className="bg-background border-border text-xs"
               />
-              {importProgress && <p className="text-xs text-blue-300">{importProgress}</p>}
+              {importProgress && <p className="text-xs text-primary">{importProgress}</p>}
             </div>
           )}
           <JobLog entries={importLogs}/>
@@ -848,42 +850,42 @@ function AdminChaptersPage() {
 
       {/* LM Studio Local LLM Settings Modal */}
       <Dialog open={llmOpen} onOpenChange={setLlmOpen}>
-        <DialogContent className="bg-[#121822] border-slate-800 text-slate-100">
+        <DialogContent className="bg-card border-border text-foreground">
           <DialogHeader><DialogTitle>Translation Settings</DialogTitle></DialogHeader>
-          <div className="space-y-3 border-b border-slate-800 pb-4 max-h-[45vh] overflow-y-auto pr-1">
+          <div className="space-y-3 border-b border-border pb-4 max-h-[45vh] overflow-y-auto pr-1">
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Novel style</Label>
-                <select value={aiSettings.genre} onChange={(e) => setAiSettings((s) => ({ ...s, genre: e.target.value as GenrePreset }))} className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white">
+                <select value={aiSettings.genre} onChange={(e) => setAiSettings((s) => ({ ...s, genre: e.target.value as GenrePreset }))} className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground">
                   {(Object.keys(GENRE_PRESETS) as GenrePreset[]).map((g) => <option key={g} value={g}>{GENRE_PRESETS[g].label}</option>)}
                 </select>
               </div>
               <div>
                 <Label>Translate into</Label>
-                <Input value={aiSettings.targetLanguage} onChange={(e) => setAiSettings((s) => ({ ...s, targetLanguage: e.target.value }))} className="mt-1 bg-slate-900 border-slate-700" />
+                <Input value={aiSettings.targetLanguage} onChange={(e) => setAiSettings((s) => ({ ...s, targetLanguage: e.target.value }))} className="mt-1 bg-background border-border" />
               </div>
             </div>
             <div>
               <Label>Glossary (one per line: original = translation)</Label>
-              <Textarea value={aiSettings.glossary} onChange={(e) => setAiSettings((s) => ({ ...s, glossary: e.target.value }))} rows={3} placeholder={"林动 = Lin Dong\n筑基 = Foundation Establishment"} className="mt-1 bg-slate-900 border-slate-700 font-mono text-xs" />
+              <Textarea value={aiSettings.glossary} onChange={(e) => setAiSettings((s) => ({ ...s, glossary: e.target.value }))} rows={3} placeholder={"林动 = Lin Dong\n筑基 = Foundation Establishment"} className="mt-1 bg-background border-border font-mono text-xs" />
             </div>
             <div>
               <Label>Extra instructions (optional)</Label>
-              <Textarea value={aiSettings.customInstructions} onChange={(e) => setAiSettings((s) => ({ ...s, customInstructions: e.target.value }))} rows={2} className="mt-1 bg-slate-900 border-slate-700 text-xs" />
+              <Textarea value={aiSettings.customInstructions} onChange={(e) => setAiSettings((s) => ({ ...s, customInstructions: e.target.value }))} rows={2} className="mt-1 bg-background border-border text-xs" />
             </div>
-            <p className="text-xs text-slate-400">Your own provider keys are saved only in this browser.</p>
+            <p className="text-xs text-muted-foreground">Your own provider keys are saved only in this browser.</p>
             {(["deepl", "openai", "anthropic", "gemini", "deepseek", "groq", "openrouter"] as AiProvider[]).map((p) => (
               <div key={p} className="grid grid-cols-2 gap-2">
-                <Input type="password" value={aiSettings.keys[p] ?? ""} onChange={(e) => setAiSettings((s) => ({ ...s, keys: { ...s.keys, [p]: e.target.value } }))} placeholder={`${ENGINE_LABELS[p].replace(" (your key)", "")} API key`} className="bg-slate-900 border-slate-700 text-xs" />
+                <Input type="password" value={aiSettings.keys[p] ?? ""} onChange={(e) => setAiSettings((s) => ({ ...s, keys: { ...s.keys, [p]: e.target.value } }))} placeholder={`${ENGINE_LABELS[p].replace(" (your key)", "")} API key`} className="bg-background border-border text-xs" />
                 {p !== "deepl" && (
-                  <Input value={aiSettings.models[p] ?? ""} onChange={(e) => setAiSettings((s) => ({ ...s, models: { ...s.models, [p]: e.target.value } }))} placeholder="Model (optional)" className="bg-slate-900 border-slate-700 text-xs" />
+                  <Input value={aiSettings.models[p] ?? ""} onChange={(e) => setAiSettings((s) => ({ ...s, models: { ...s.models, [p]: e.target.value } }))} placeholder="Model (optional)" className="bg-background border-border text-xs" />
                 )}
               </div>
             ))}
           </div>
-          <p className="text-xs font-semibold text-slate-300">Local LLM (LM Studio / Ollama)</p>
+          <p className="text-xs font-semibold text-foreground">Local LLM (LM Studio / Ollama)</p>
           <div className="space-y-4">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Requests are sent directly from your browser to your local server. Make sure <strong>Enable CORS</strong> is turned on in LM Studio&apos;s Server settings.
             </p>
             <div>
@@ -892,7 +894,7 @@ function AdminChaptersPage() {
                 value={llmConfig.baseUrl}
                 onChange={(e) => setLlmConfig((c) => ({ ...c, baseUrl: e.target.value }))}
                 placeholder="http://localhost:1234/v1"
-                className="mt-1 bg-slate-900 border-slate-700"
+                className="mt-1 bg-background border-border"
               />
             </div>
             <div>
@@ -901,7 +903,7 @@ function AdminChaptersPage() {
                 value={llmConfig.model}
                 onChange={(e) => setLlmConfig((c) => ({ ...c, model: e.target.value }))}
                 placeholder="qwen2.5-7b-instruct"
-                className="mt-1 bg-slate-900 border-slate-700"
+                className="mt-1 bg-background border-border"
               />
             </div>
             <div>
@@ -910,11 +912,11 @@ function AdminChaptersPage() {
                 value={llmConfig.systemPrompt}
                 onChange={(e) => setLlmConfig((c) => ({ ...c, systemPrompt: e.target.value }))}
                 rows={4}
-                className="mt-1 bg-slate-900 border-slate-700 text-xs"
+                className="mt-1 bg-background border-border text-xs"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setLlmOpen(false)} className="border-slate-700">Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setLlmOpen(false)} className="border-border">Cancel</Button>
               <Button
                 type="button"
                 onClick={() => {
@@ -923,7 +925,7 @@ function AdminChaptersPage() {
                   toast.success("Translation settings saved");
                   setLlmOpen(false);
                 }}
-                className="bg-blue-600 hover:bg-blue-500 text-white"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 Save Settings
               </Button>

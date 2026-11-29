@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -45,21 +46,22 @@ function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100 flex items-center justify-center px-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-md rounded-xl border border-slate-800 bg-[#121822] p-8 space-y-4">
-        <h1 className="text-xl font-semibold text-white">Set new password</h1>
+    <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4">
+      <div className="absolute right-4 top-4"><ThemePicker /></div>
+      <form onSubmit={handleSubmit} className="w-full max-w-md rounded-xl border border-border bg-card p-8 space-y-4">
+        <h1 className="text-xl font-semibold text-foreground">Set new password</h1>
         <div>
-          <Label htmlFor="new-password" className="text-slate-300">New password</Label>
+          <Label htmlFor="new-password" className="text-foreground">New password</Label>
           <Input
             id="new-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 bg-slate-900 border-slate-700 text-white"
+            className="mt-1 bg-background border-border text-foreground"
             required
           />
         </div>
-        <Button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-500 text-white">
+        <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
           {loading ? "Updating..." : "Update password"}
         </Button>
       </form>

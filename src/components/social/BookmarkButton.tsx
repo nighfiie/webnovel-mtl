@@ -18,7 +18,7 @@ export function BookmarkButton({ novelId }: { novelId: string }) {
     },
   });
   if (!user) {
-    return <Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : "/" }} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-200 hover:bg-slate-800"><Bookmark className="h-4 w-4" /> Sign in to bookmark</Link>;
+    return <Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : "/" }} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm text-foreground hover:bg-muted"><Bookmark className="h-4 w-4" /> Sign in to bookmark</Link>;
   }
   const toggle = async () => {
     const { error } = saved
@@ -30,8 +30,8 @@ export function BookmarkButton({ novelId }: { novelId: string }) {
     toast.success(saved ? "Removed from library" : "Added to your library");
   };
   return (
-    <button onClick={toggle} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-200 hover:bg-slate-800">
-      {saved ? <BookmarkCheck className="h-4 w-4 text-blue-400" /> : <Bookmark className="h-4 w-4" />} {saved ? "In Library" : "Add to Library"}
+    <button onClick={toggle} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm text-foreground hover:bg-muted">
+      {saved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />} {saved ? "In Library" : "Add to Library"}
     </button>
   );
 }

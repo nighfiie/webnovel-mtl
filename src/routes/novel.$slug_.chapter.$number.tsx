@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -122,7 +123,7 @@ function ChapterReaderPage() {
 
   if (isLoading || !novel) {
     return (
-      <div className="min-h-screen bg-[#0c1017] text-slate-300 flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         Loading chapter...
       </div>
     );
@@ -130,12 +131,12 @@ function ChapterReaderPage() {
 
   if (!chapter) {
     return (
-      <div className="min-h-screen bg-[#0c1017] text-slate-200 flex flex-col items-center justify-center px-4 text-center">
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-4 text-center">
         <h1 className="text-2xl font-bold">Chapter not found</h1>
         <Link
           to="/novel/$slug"
           params={{ slug }}
-          className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-500"
+          className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary"
         >
           Back to Novel
         </Link>
@@ -163,14 +164,15 @@ function ChapterReaderPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0c1017]/95 backdrop-blur">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 max-w-5xl">
+          <ThemePicker />
           <div className="flex items-center gap-2 min-w-0">
             <Link
               to="/novel/$slug"
               params={{ slug }}
-              className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-white shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-foreground shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="truncate max-w-[180px] sm:max-w-xs">{novel.title}</span>
@@ -182,18 +184,18 @@ function ChapterReaderPage() {
               <Link
                 to="/admin/novels/$slug/chapters/$chapterId"
                 params={{ slug, chapterId: chapter.id }}
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-500"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary"
               >
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </Link>
             )}
             {isDual && (
-              <div className="inline-flex rounded-lg border border-slate-800 bg-[#121822] p-0.5 text-xs">
+              <div className="inline-flex rounded-lg border border-border bg-card p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setDisplayMode("translated")}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    effectiveMode === "translated" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                    effectiveMode === "translated" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {novel.translated_language || "English"}
@@ -202,7 +204,7 @@ function ChapterReaderPage() {
                   type="button"
                   onClick={() => setDisplayMode("original")}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    effectiveMode === "original" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                    effectiveMode === "original" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Languages className="h-3.5 w-3.5" /> {novel.original_language || "Original"}
@@ -211,7 +213,7 @@ function ChapterReaderPage() {
                   type="button"
                   onClick={() => setDisplayMode("both")}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    effectiveMode === "both" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"
+                    effectiveMode === "both" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Columns2 className="h-3.5 w-3.5" /> Side by Side
@@ -219,29 +221,29 @@ function ChapterReaderPage() {
               </div>
             )}
 
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#121822] px-2 py-1 text-xs">
+            <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs">
               <button
                 type="button"
                 aria-label="Decrease font size"
                 onClick={() => setFontSize((s) => Math.max(12, s - 2))}
-                className="p-0.5 text-slate-400 hover:text-white"
+                className="p-0.5 text-muted-foreground hover:text-foreground"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="w-7 text-center tabular-nums text-slate-300">{fontSize}</span>
+              <span className="w-7 text-center tabular-nums text-foreground">{fontSize}</span>
               <button
                 type="button"
                 aria-label="Increase font size"
                 onClick={() => setFontSize((s) => Math.min(32, s + 2))}
-                className="p-0.5 text-slate-400 hover:text-white"
+                className="p-0.5 text-muted-foreground hover:text-foreground"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
             </div>
-            <button type="button" aria-label="Reader settings" onClick={() => setShowSettings((v) => !v)} className="rounded-lg border border-slate-800 bg-[#121822] p-1.5 text-slate-300 hover:text-white">
+            <button type="button" aria-label="Reader settings" onClick={() => setShowSettings((v) => !v)} className="rounded-lg border border-border bg-card p-1.5 text-foreground hover:text-foreground">
               <Type className="h-4 w-4" />
             </button>
-            <button type="button" aria-label="Download chapter" onClick={downloadChapter} className="rounded-lg border border-slate-800 bg-[#121822] p-1.5 text-slate-300 hover:text-white">
+            <button type="button" aria-label="Download chapter" onClick={downloadChapter} className="rounded-lg border border-border bg-card p-1.5 text-foreground hover:text-foreground">
               <Download className="h-4 w-4" />
             </button>
             {chapterListError ? <Button variant="outline" size="sm" onClick={() => void refetchChapterList()}>Retry chapter list</Button> : (
@@ -250,11 +252,11 @@ function ChapterReaderPage() {
           </div>
         </div>
         {showSettings && (
-          <div className="mx-auto max-w-5xl border-t border-slate-800 px-4 py-3 text-xs text-slate-300">
+          <div className="mx-auto max-w-5xl border-t border-border px-4 py-3 text-xs text-foreground">
             <div className="flex flex-wrap gap-1.5">
               {READER_FONTS.map((f) => (
                 <button key={f.id} type="button" onClick={() => updateSettings({ font: f.id })} style={{ fontFamily: f.css }}
-                  className={`rounded-md border px-2.5 py-1 text-sm ${settings.font === f.id ? "border-blue-500 bg-blue-600 text-white" : "border-slate-800 bg-[#121822] hover:text-white"}`}>
+                  className={`rounded-md border px-2.5 py-1 text-sm ${settings.font === f.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:text-foreground"}`}>
                   {f.label}
                 </button>
               ))}
@@ -274,28 +276,28 @@ function ChapterReaderPage() {
       </header>
 
       <main className={`mx-auto px-4 py-8 ${effectiveMode === "both" ? "max-w-5xl" : "max-w-3xl"}`}>
-        <div className="mb-8 border-b border-slate-800 pb-6 text-center">
-          <p className="text-xs uppercase tracking-wider text-blue-400">Chapter {chapter.number}</p>
-          <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">{chapter.title}</h1>
-          <p className="mt-2 text-xs text-slate-500">{statsText}</p>
+        <div className="mb-8 border-b border-border pb-6 text-center">
+          <p className="text-xs uppercase tracking-wider text-primary">Chapter {chapter.number}</p>
+          <h1 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{chapter.title}</h1>
+          <p className="mt-2 text-xs text-muted-foreground">{statsText}</p>
         </div>
 
         <article style={{ fontSize: `${fontSize}px`, lineHeight: settings.lineHeight, fontFamily: fontCss }}>
           {effectiveMode === "translated" && (
             translatedParas.length > 0 ? (
-              <div className="space-y-5 text-slate-200">
+              <div className="space-y-5 text-foreground">
                 {translatedParas.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-800 bg-[#121822] p-6 text-center text-sm text-slate-400">
+              <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
                 <p>No English translation yet for this chapter.</p>
                 {originalParas.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setDisplayMode("original")}
-                    className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500"
+                    className="mt-3 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:bg-primary"
                   >
                     View {novel.original_language || "Original"} Text
                   </button>
@@ -306,29 +308,29 @@ function ChapterReaderPage() {
 
           {effectiveMode === "original" && (
             originalParas.length > 0 ? (
-              <div className="space-y-5 text-slate-200">
+              <div className="space-y-5 text-foreground">
                 {originalParas.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
               </div>
             ) : (
-              <p className="text-center text-sm text-slate-400">No original text stored for this chapter.</p>
+              <p className="text-center text-sm text-muted-foreground">No original text stored for this chapter.</p>
             )
           )}
 
           {effectiveMode === "both" && (
             <div className="space-y-4">
-              <div className="hidden md:grid md:grid-cols-2 gap-6 border-b border-slate-800 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="hidden md:grid md:grid-cols-2 gap-6 border-b border-border pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <div>{novel.translated_language || "English"}</div>
                 <div>{novel.original_language || "Original"}</div>
               </div>
               {Array.from({ length: maxPairs }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="grid gap-3 md:grid-cols-2 md:gap-6 rounded-lg border border-slate-800/60 bg-[#121822]/60 p-4"
+                  className="grid gap-3 md:grid-cols-2 md:gap-6 rounded-lg border border-border/60 bg-card/60 p-4"
                 >
-                  <p className="text-slate-100">{translatedParas[idx] ?? ""}</p>
-                  <p className="text-slate-400 border-t border-slate-800 pt-2 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+                  <p className="text-foreground">{translatedParas[idx] ?? ""}</p>
+                  <p className="text-muted-foreground border-t border-border pt-2 md:border-t-0 md:border-l md:pt-0 md:pl-6">
                     {originalParas[idx] ?? ""}
                   </p>
                 </div>
@@ -337,12 +339,12 @@ function ChapterReaderPage() {
           )}
         </article>
 
-        <nav className="mt-12 flex items-center justify-between gap-3 border-t border-slate-800 pt-6">
+        <nav className="mt-12 flex items-center justify-between gap-3 border-t border-border pt-6">
           {neighbors?.prev != null ? (
             <Link
               to="/novel/$slug/chapter/$number"
               params={{ slug, number: String(neighbors.prev) }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121822] px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground hover:bg-muted"
             >
               <ChevronLeft className="h-4 w-4" /> Prev (Ch. {neighbors.prev})
             </Link>
@@ -353,7 +355,7 @@ function ChapterReaderPage() {
           <Link
             to="/novel/$slug"
             params={{ slug }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-muted"
           >
             <List className="h-4 w-4" /> Chapters
           </Link>
@@ -362,7 +364,7 @@ function ChapterReaderPage() {
             <Link
               to="/novel/$slug/chapter/$number"
               params={{ slug, number: String(neighbors.next) }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary"
             >
               Next (Ch. {neighbors.next}) <ChevronRight className="h-4 w-4" />
             </Link>

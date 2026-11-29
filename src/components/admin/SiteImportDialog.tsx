@@ -116,36 +116,36 @@ export function SiteImportDialog({ open, onOpenChange }: { open: boolean; onOpen
   });
 
   const fileInput = (onFile: (f: File) => void) => (
-    <Input type="file" accept=".csv" disabled={busy} className="bg-slate-900 border-slate-700 text-xs"
+    <Input type="file" accept=".csv" disabled={busy} className="bg-background border-border text-xs"
       onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
   );
 
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="bg-[#121822] border-slate-800 text-slate-100 max-w-lg">
+      <DialogContent className="bg-card border-border text-foreground max-w-lg">
         <DialogHeader><DialogTitle>Site import (novels & chapters)</DialogTitle></DialogHeader>
         <div className="space-y-5 text-sm">
           <div>
             <Label>When a novel or chapter already exists</Label>
             <select value={mode} disabled={busy} onChange={(e) => setMode(e.target.value as Mode)}
-              className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white">
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground">
               <option value="skip">Skip it (keep what's on this site)</option>
               <option value="update">Overwrite it with the file's version</option>
             </select>
           </div>
           <div className="space-y-2">
             <p className="font-semibold">1. Novels file</p>
-            <p className="text-xs text-slate-400">Required column: <code>title</code>. Optional: <code>slug</code> (generated from title when absent). Duplicate keys: id or slug.</p>
+            <p className="text-xs text-muted-foreground">Required column: <code>title</code>. Optional: <code>slug</code> (generated from title when absent). Duplicate keys: id or slug.</p>
             {fileInput(importNovels)}
           </div>
           <div className="space-y-2">
             <p className="font-semibold">2. Chapters file</p>
-            <p className="text-xs text-slate-400">Exported chapters table. Each row is assigned by <code>novel_id</code> (or <code>novel_slug</code>); duplicates matched by novel + chapter number. Import novels first.</p>
+            <p className="text-xs text-muted-foreground">Exported chapters table. Each row is assigned by <code>novel_id</code> (or <code>novel_slug</code>); duplicates matched by novel + chapter number. Import novels first.</p>
             {fileInput(importChapters)}
           </div>
-          {progress && <p className="text-xs text-blue-300">{progress}</p>}
+          {progress && <p className="text-xs text-primary">{progress}</p>}
           {report.length > 0 && (
-            <ul className="rounded-md border border-slate-800 bg-slate-900 p-3 text-xs space-y-1">
+            <ul className="rounded-md border border-border bg-background p-3 text-xs space-y-1">
               {report.map((r) => <li key={r}>• {r}</li>)}
             </ul>
           )}

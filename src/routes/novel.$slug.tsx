@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ArrowLeft, Globe, Layers, Settings, Pencil } from "lucide-react";
@@ -46,7 +47,7 @@ function NovelDetailPage() {
 
   if (novelLoading) {
     return (
-      <div className="min-h-screen bg-[#0c1017] text-slate-300 flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         Loading novel...
       </div>
     );
@@ -54,10 +55,10 @@ function NovelDetailPage() {
 
   if (!novel) {
     return (
-      <div className="min-h-screen bg-[#0c1017] text-slate-200 flex flex-col items-center justify-center px-4 text-center">
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-4 text-center">
         <h1 className="text-2xl font-bold">Novel not found</h1>
-        <p className="mt-2 text-sm text-slate-400">This novel does not exist or has been removed.</p>
-        <Link to="/" className="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500">
+        <p className="mt-2 text-sm text-muted-foreground">This novel does not exist or has been removed.</p>
+        <Link to="/" className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary">
           Back to Home
         </Link>
       </div>
@@ -67,29 +68,30 @@ function NovelDetailPage() {
   const firstChapter = chapters[0];
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0c1017]/95 backdrop-blur">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+          <ThemePicker />
           <div className="flex items-center gap-3">
-            <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-white">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" /> ReadNovel
             </Link>
           </div>
           <div className="flex items-center gap-3">
-            <Link to="/browse" className="text-sm text-slate-300 hover:text-white">Browse</Link>
+            <Link to="/browse" className="text-sm text-foreground hover:text-foreground">Browse</Link>
             {isAdmin && (
               <>
                 <Link
                   to="/admin"
                   search={{ edit: novel.slug }}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary"
                 >
                   <Pencil className="h-3.5 w-3.5" /> Edit Novel
                 </Link>
                 <Link
                   to="/admin/novels/$slug/chapters"
                   params={{ slug: novel.slug }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                 >
                   <Settings className="h-3.5 w-3.5" /> Chapters
                 </Link>
@@ -106,10 +108,10 @@ function NovelDetailPage() {
               <img
                 src={novel.cover_url}
                 alt={novel.title}
-                className="aspect-[2/3] w-full rounded-xl border border-slate-800 object-cover shadow-lg"
+                className="aspect-[2/3] w-full rounded-xl border border-border object-cover shadow-lg"
               />
             ) : (
-              <div className="flex aspect-[2/3] w-full items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-500">
+              <div className="flex aspect-[2/3] w-full items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
                 <BookOpen className="h-10 w-10" />
               </div>
             )}
@@ -118,33 +120,33 @@ function NovelDetailPage() {
           <div className="space-y-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 font-medium text-blue-300">
+                <span className="rounded-full bg-primary/15 px-2.5 py-0.5 font-medium text-primary">
                   {novel.category}
                 </span>
-                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 capitalize text-slate-300">
+                <span className="rounded-full bg-muted px-2.5 py-0.5 capitalize text-foreground">
                   {novel.status}
                 </span>
                 {novel.language_mode === "dual" && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-medium text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 font-medium text-success">
                     <Globe className="h-3 w-3" /> Dual Language ({novel.original_language} / {novel.translated_language})
                   </span>
                 )}
               </div>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
                 {novel.title}
               </h1>
               {novel.original_title && (
-                <p className="mt-1 text-base text-slate-400">{novel.original_title}</p>
+                <p className="mt-1 text-base text-muted-foreground">{novel.original_title}</p>
               )}
               {novel.original_author && (
-                <p className="mt-1 text-sm text-slate-400">Author: {novel.original_author}</p>
+                <p className="mt-1 text-sm text-muted-foreground">Author: {novel.original_author}</p>
               )}
             </div>
 
             {novel.genres.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {novel.genres.map((g) => (
-                  <span key={g} className="rounded-md border border-slate-800 bg-slate-900/70 px-2 py-0.5 text-xs text-slate-300">
+                  <span key={g} className="rounded-md border border-border bg-background/70 px-2 py-0.5 text-xs text-foreground">
                     {g}
                   </span>
                 ))}
@@ -154,7 +156,7 @@ function NovelDetailPage() {
             {(novel.tags ?? []).length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {novel.tags.map((t) => (
-                  <Link key={t} to="/browse" search={{ tag: t } as never} className="rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs text-blue-300 hover:bg-blue-500/20">
+                  <Link key={t} to="/browse" search={{ tag: t } as never} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs text-primary hover:bg-primary/20">
                     #{t}
                   </Link>
                 ))}
@@ -162,7 +164,7 @@ function NovelDetailPage() {
             )}
 
             {novel.synopsis && (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
                 {novel.synopsis}
               </p>
             )}
@@ -172,28 +174,28 @@ function NovelDetailPage() {
                 <Link
                   to="/novel/$slug/chapter/$number"
                   params={{ slug: novel.slug, number: String(firstChapter.number) }}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary"
                 >
                   <BookOpen className="h-4 w-4" /> Start Reading (Ch. {firstChapter.number})
                 </Link>
               )}
               <BookmarkButton novelId={novel.id} />
               <NovelRating novel={novel} showCount />
-              <span className="inline-flex items-center gap-1.5 text-sm text-slate-400">
+              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Layers className="h-4 w-4" /> {novel.total_chapters} Chapters
               </span>
             </div>
           </div>
         </div>
 
-        <section className="mt-10 border-t border-slate-800 pt-8">
-          <h2 className="text-lg font-semibold text-white">Chapters</h2>
+        <section className="mt-10 border-t border-border pt-8">
+          <h2 className="text-lg font-semibold text-foreground">Chapters</h2>
           {chaptersError ? (
             <div className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">Chapters could not be loaded.<Button variant="outline" size="sm" onClick={() => void refetchChapters()}>Retry</Button></div>
           ) : chaptersLoading ? (
-            <p className="mt-4 text-sm text-slate-400">Loading chapters...</p>
+            <p className="mt-4 text-sm text-muted-foreground">Loading chapters...</p>
           ) : chapters.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-400">No chapters available yet.</p>
+            <p className="mt-4 text-sm text-muted-foreground">No chapters available yet.</p>
           ) : (
             <NovelChapterList key={novel.id} chapters={chapters} slug={novel.slug} />
           )}

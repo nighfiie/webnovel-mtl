@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -158,27 +159,28 @@ function AdminEditChapterPage() {
   };
 
   if (isLoading) {
-    return <div className="min-h-screen bg-[#0c1017] text-slate-300 flex items-center justify-center">Loading chapter...</div>;
+    return <div className="min-h-screen bg-background text-foreground flex items-center justify-center">Loading chapter...</div>;
   }
 
   if (!chapter) {
-    return <div className="min-h-screen bg-[#0c1017] text-slate-300 flex items-center justify-center">Chapter not found.</div>;
+    return <div className="min-h-screen bg-background text-foreground flex items-center justify-center">Chapter not found.</div>;
   }
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-800 bg-[#121822]">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-card">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-3 max-w-6xl px-4 py-3">
+          <ThemePicker />
           <div className="flex items-center gap-3">
             <Link
               to="/admin/novels/$slug/chapters"
               params={{ slug }}
-              className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" /> Chapters
             </Link>
-            <span className="text-sm text-slate-500">/</span>
-            <span className="text-sm font-medium text-white truncate max-w-xs">
+            <span className="text-sm text-muted-foreground">/</span>
+            <span className="text-sm font-medium text-foreground truncate max-w-xs">
               Edit Ch. {number}
             </span>
           </div>
@@ -187,7 +189,7 @@ function AdminEditChapterPage() {
             <Link
               to="/novel/$slug/chapter/$number"
               params={{ slug, number }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-foreground hover:bg-muted"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Reader View
             </Link>
@@ -195,7 +197,7 @@ function AdminEditChapterPage() {
               size="sm"
               onClick={() => saveMutation.mutate()}
               disabled={saveMutation.isPending}
-              className="bg-blue-600 hover:bg-blue-500 text-white gap-1.5"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
             >
               <Save className="h-4 w-4" /> {saveMutation.isPending ? "Saving..." : "Save"}
             </Button>
@@ -212,7 +214,7 @@ function AdminEditChapterPage() {
               step="any"
               value={number}
               onChange={(e) => setNumber(e.target.value)}
-              className="mt-1 bg-slate-900 border-slate-700"
+              className="mt-1 bg-background border-border"
             />
           </div>
           <div>
@@ -220,15 +222,15 @@ function AdminEditChapterPage() {
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 bg-slate-900 border-slate-700"
+              className="mt-1 bg-background border-border"
             />
           </div>
         </div>
 
         {/* Single Fetch & Single Translate Toolbar */}
-        <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#121822] p-4 lg:grid-cols-2">
+        <div className="grid gap-4 rounded-xl border border-border bg-card p-4 lg:grid-cols-2">
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-slate-400">Single Chapter Fetch</Label>
+            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Single Chapter Fetch</Label>
             <ContentPlacementSelect value={placement} onChange={setPlacement} disabled={fetching} />
             <div className="admin-tools-shell"><SelectorProfiles {...profileSettings} disabled={fetching}/></div>
             <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={stitchPages} disabled={fetching} onChange={e => setStitchPages(e.target.checked)}/>Merge continuation pages</label>
@@ -237,12 +239,12 @@ function AdminEditChapterPage() {
                 value={sourceUrl}
                 onChange={(e) => setSourceUrl(e.target.value)}
                 placeholder="https://source-site.com/chapter-1"
-                className="flex-1 min-w-[180px] bg-slate-900 border-slate-700 text-xs"
+                className="flex-1 min-w-[180px] bg-background border-border text-xs"
               />
               <select
                 value={scraperEngine}
                 onChange={(e) => setScraperEngine(e.target.value as ScraperEngine)}
-                className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
               >
                 <option value="fallback">Built-in Fallback</option>
                 <option value="firecrawl">Firecrawl</option>
@@ -253,7 +255,7 @@ function AdminEditChapterPage() {
                 variant="outline"
                 disabled={fetching}
                 onClick={handleSingleFetch}
-                className="border-slate-700 gap-1.5"
+                className="border-border gap-1.5"
               >
                 <Download className="h-3.5 w-3.5" /> {fetching ? "Fetching..." : "Fetch"}
               </Button>
@@ -261,12 +263,12 @@ function AdminEditChapterPage() {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-slate-400">Single Chapter Translate</Label>
+            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Single Chapter Translate</Label>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={translateEngine}
                 onChange={(e) => setTranslateEngine(e.target.value as TranslationEngine)}
-                className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white"
+                className="flex-1 rounded-md border border-border bg-background px-2.5 py-2 text-xs text-foreground"
               >
                 <option value="google">Google Translate (Free, 0 credits)</option>
                 <option value="lmstudio">LM Studio / Local LLM (Browser CORS)</option>
@@ -276,7 +278,7 @@ function AdminEditChapterPage() {
                 size="sm"
                 disabled={translating}
                 onClick={handleSingleTranslate}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5"
+                className="bg-success hover:bg-success/90 text-success-foreground gap-1.5"
               >
                 <Languages className="h-3.5 w-3.5" /> {translating ? "Translating..." : "Translate"}
               </Button>
@@ -287,26 +289,26 @@ function AdminEditChapterPage() {
         {/* Side-by-side Editors */}
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
-            <Label className="mb-1.5 block text-slate-300">
+            <Label className="mb-1.5 block text-foreground">
               Original Text ({novel?.original_language || "Original"})
             </Label>
             <Textarea
               value={contentOriginal}
               onChange={(e) => setContentOriginal(e.target.value)}
               rows={22}
-              className="bg-slate-900 border-slate-700 font-sans text-sm leading-relaxed"
+              className="bg-background border-border font-sans text-sm leading-relaxed"
               placeholder="Paste or fetch original chapter text here..."
             />
           </div>
           <div>
-            <Label className="mb-1.5 block text-slate-300">
+            <Label className="mb-1.5 block text-foreground">
               Translated Text ({novel?.translated_language || "English"})
             </Label>
             <Textarea
               value={contentTranslated}
               onChange={(e) => setContentTranslated(e.target.value)}
               rows={22}
-              className="bg-slate-900 border-slate-700 font-sans text-sm leading-relaxed"
+              className="bg-background border-border font-sans text-sm leading-relaxed"
               placeholder="Translated text will appear here..."
             />
           </div>

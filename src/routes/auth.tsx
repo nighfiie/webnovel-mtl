@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -103,22 +104,23 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100 flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-[#121822] p-8 shadow-xl">
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-4 py-12">
+      <div className="absolute right-4 top-4"><ThemePicker /></div>
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-xl">
         <div className="mb-6 text-center">
-          <Link to="/" className="text-xl font-bold tracking-tight text-blue-400">
+          <Link to="/" className="text-xl font-bold tracking-tight text-primary">
             ReadNovel
           </Link>
-          <h1 className="mt-3 text-2xl font-semibold text-white">
+          <h1 className="mt-3 text-2xl font-semibold text-foreground">
             {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password"}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             Access your novel library and admin tools
           </p>
         </div>
 
         {confirmMessage && (
-          <div className="mb-4 rounded-lg border border-blue-500/30 bg-blue-500/10 p-3 text-sm text-blue-200">
+          <div className="mb-4 rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm text-primary">
             {confirmMessage}
           </div>
         )}
@@ -129,7 +131,7 @@ function AuthPage() {
               type="button"
               variant="outline"
               onClick={() => handleOAuth("google")}
-              className="w-full h-10 bg-[#131314] border-[#8E918F] text-[#E3E3E3] hover:bg-[#1f1f21] hover:text-white gap-2.5"
+              className="w-full h-10 bg-background border-border text-foreground hover:bg-muted hover:text-foreground gap-2.5"
             >
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-[18px] w-[18px]">
                 <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -143,17 +145,17 @@ function AuthPage() {
               type="button"
               variant="outline"
               onClick={() => handleOAuth("lovable")}
-              className="w-full h-10 bg-slate-900 border-slate-700 text-slate-100 hover:bg-slate-800 gap-2.5"
+              className="w-full h-10 bg-background border-border text-foreground hover:bg-muted gap-2.5"
             >
               <LovableMark className="h-[18px] w-[18px]" />
               Continue with Lovable
             </Button>
             <div className="relative py-2">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-800" />
+                <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-[#121822] px-2 text-slate-500">or with email</span>
+                <span className="bg-card px-2 text-muted-foreground">or with email</span>
               </div>
             </div>
           </div>
@@ -161,48 +163,48 @@ function AuthPage() {
 
         <form onSubmit={handleEmailSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="email" className="text-slate-300">Email</Label>
+            <Label htmlFor="email" className="text-foreground">Email</Label>
             <Input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1 bg-slate-900 border-slate-700 text-white"
+              className="mt-1 bg-background border-border text-foreground"
               required
             />
           </div>
           {mode !== "forgot" && (
             <div>
-              <Label htmlFor="password" className="text-slate-300">Password</Label>
+              <Label htmlFor="password" className="text-foreground">Password</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1 bg-slate-900 border-slate-700 text-white"
+                className="mt-1 bg-background border-border text-foreground"
                 required
               />
             </div>
           )}
-          <Button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-500 text-white">
+          <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
             {loading ? "Please wait..." : mode === "signin" ? "Sign in" : mode === "signup" ? "Sign up" : "Send reset link"}
           </Button>
         </form>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           {mode === "signin" ? (
             <>
-              <button type="button" onClick={() => setMode("signup")} className="hover:text-blue-400">
+              <button type="button" onClick={() => setMode("signup")} className="hover:text-primary">
                 Need an account? Sign up
               </button>
-              <button type="button" onClick={() => setMode("forgot")} className="hover:text-blue-400">
+              <button type="button" onClick={() => setMode("forgot")} className="hover:text-primary">
                 Forgot password?
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => setMode("signin")} className="hover:text-blue-400">
+            <button type="button" onClick={() => setMode("signin")} className="hover:text-primary">
               Back to sign in
             </button>
           )}

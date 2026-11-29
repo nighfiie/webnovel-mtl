@@ -32,7 +32,7 @@ use the editor.
 - Auto-crawl loops client-side in the chapter manager, using pure helpers in `src/lib/crawl-utils.ts` (tested) for next-link detection and pacing — keeps each server call short for the Worker runtime.
 - Public discovery pages share `publicCatalogOptions` with safe public projections via a publishable server client; this keeps Home, Browse, Rankings, Updates, and Genres consistent without exposing reader data.
 - Discovery search, filters, pagination, and ranking modes live in validated URL search parameters so refreshes and shared links preserve the selected view.
-- New discovery UI adapts the imported HSL theme channels through catalog semantic tokens and uses shared catalog components to preserve the migrated appearance.
+- SiteThemeProvider owns the persisted theme for every page; global semantic tokens adapt imported HSL palettes, including portals and admin panels, so page navigation cannot reset the selection.
 - Chapter URL imports, crawls, and editor fetches share language-aware placement helpers; write only detected columns so importing one language never clears the other, and require an override for uncertain text.
 - Novel tag edits use shared normalization and invalidate the public catalog so saved metadata appears in discovery filters.
 - Browse filter validation and matching live in a pure shared module; genre and tag namespaces stay separate to avoid accidental matches.

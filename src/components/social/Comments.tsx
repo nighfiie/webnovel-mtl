@@ -35,24 +35,24 @@ export function Comments({ chapterId }: { chapterId: string }) {
     qc.invalidateQueries({ queryKey: ["comments", chapterId] });
   };
   return (
-    <section className="mt-10 border-t border-slate-800 pt-6">
-      <h2 className="text-lg font-semibold text-white">Comments ({comments.length})</h2>
+    <section className="mt-10 border-t border-border pt-6">
+      <h2 className="text-lg font-semibold text-foreground">Comments ({comments.length})</h2>
       {user ? (
         <div className="mt-3 flex flex-col gap-2">
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} placeholder="Share your thoughts on this chapter..." className="w-full rounded-md border border-slate-700 bg-[#121822] p-2 text-sm text-slate-100" />
-          <button onClick={post} className="self-end rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500">Post comment</button>
+          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} placeholder="Share your thoughts on this chapter..." className="w-full rounded-md border border-border bg-card p-2 text-sm text-foreground" />
+          <button onClick={post} className="self-end rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary">Post comment</button>
         </div>
       ) : (
-        <p className="mt-3 text-sm text-slate-400"><Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : "/" }} className="text-blue-400 hover:underline">Sign in</Link> to join the discussion.</p>
+        <p className="mt-3 text-sm text-muted-foreground"><Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : "/" }} className="text-primary hover:underline">Sign in</Link> to join the discussion.</p>
       )}
       <div className="mt-4 space-y-3">
         {comments.map((c) => (
-          <div key={c.id} className="rounded-lg border border-slate-800/70 bg-[#121822]/60 p-3">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span><span className="font-medium text-slate-200">{c.display_name ?? "Reader"}</span> · {new Date(c.created_at).toLocaleString()}</span>
-              {c.user_id === user?.id && <button onClick={() => remove(c.id)} aria-label="Delete comment"><Trash2 className="h-3.5 w-3.5 hover:text-red-400" /></button>}
+          <div key={c.id} className="rounded-lg border border-border/70 bg-card/60 p-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span><span className="font-medium text-foreground">{c.display_name ?? "Reader"}</span> · {new Date(c.created_at).toLocaleString()}</span>
+              {c.user_id === user?.id && <button onClick={() => remove(c.id)} aria-label="Delete comment"><Trash2 className="h-3.5 w-3.5 hover:text-destructive" /></button>}
             </div>
-            <p className="mt-1 whitespace-pre-line text-sm text-slate-200">{c.body}</p>
+            <p className="mt-1 whitespace-pre-line text-sm text-foreground">{c.body}</p>
           </div>
         ))}
       </div>

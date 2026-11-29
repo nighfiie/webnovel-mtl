@@ -1,3 +1,4 @@
+import { SiteThemeProvider } from "@/components/SiteTheme";
 import { useMatches as useImportedMatches } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -121,10 +122,11 @@ declare module "@tanstack/react-router" {
 function RootShell({ children }: { children: ReactNode }) {
   const importedDocument = useImportedMatches({ select: matches => matches.at(-1)?.staticData.importedDocument });
   return (
-    <html lang="en" {...importedDocument?.html}>
+    <html lang="en" {...importedDocument?.html} data-theme="moonlit-pavilion" suppressHydrationWarning>
       <head>
         <style href="site-import-inline" precedence="imported-inline">{"@layer imported-inline;"}</style>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: `try{const t=localStorage.getItem("wuxia-theme");if(["moonlit-pavilion","jade-night","classic-light","rice-paper","morning-mist","midnight-ink"].includes(t)){document.documentElement.setAttribute("data-theme",t);document.documentElement.classList.toggle("dark",!["classic-light","rice-paper","morning-mist"].includes(t));}}catch{}` }} />
       </head>
       <body {...importedDocument?.body}>
         {children}
@@ -150,8 +152,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <Toaster richColors position="bottom-right" />
+      <SiteThemeProvider>
+        <Outlet />
+        <Toaster richColors position="bottom-right" />
+      </SiteThemeProvider>
     </QueryClientProvider>
   );
 }

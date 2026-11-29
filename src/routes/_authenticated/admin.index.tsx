@@ -1,3 +1,4 @@
+import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -206,26 +207,26 @@ function AdminNovelsPage() {
   };
 
   if (roleLoading) {
-    return <div className="min-h-screen bg-[#0c1017] text-slate-300 flex items-center justify-center">Checking permissions...</div>;
+    return <div className="min-h-screen bg-background text-foreground flex items-center justify-center">Checking permissions...</div>;
   }
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#0c1017] text-slate-100 flex items-center justify-center px-4">
-        <div className="max-w-md rounded-xl border border-slate-800 bg-[#121822] p-8 text-center">
-          <ShieldAlert className="mx-auto h-10 w-10 text-amber-400" />
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4">
+        <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center">
+          <ShieldAlert className="mx-auto h-10 w-10 text-warning" />
           <h1 className="mt-4 text-xl font-bold">Admin access required</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             Your account ({user.email}) does not have the admin role yet.
           </p>
-          <p className="mt-3 rounded-lg bg-slate-900 p-2 font-mono text-xs text-slate-300 break-all">
+          <p className="mt-3 rounded-lg bg-background p-2 font-mono text-xs text-foreground break-all">
             User ID: {user.id}
           </p>
           <div className="mt-6 flex justify-center gap-3">
-            <Link to="/" className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800">
+            <Link to="/" className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-muted">
               Go Home
             </Link>
-            <Button variant="outline" onClick={handleSignOut} className="border-slate-700 text-slate-200">
+            <Button variant="outline" onClick={handleSignOut} className="border-border text-foreground">
               Sign out
             </Button>
           </div>
@@ -246,16 +247,17 @@ function AdminNovelsPage() {
   const allSelected = visibleNovels.length > 0 && visibleNovels.every((n) => selectedIds.includes(n.id));
 
   return (
-    <div className="min-h-screen bg-[#0c1017] text-slate-100">
-      <header className="border-b border-slate-800 bg-[#121822]">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <ThemePicker />
           <div className="flex items-center gap-4">
-            <Link to="/" className="text-lg font-bold text-blue-400">ReadNovel</Link>
-            <span className="text-sm text-slate-400">/ Admin Novels</span>
+            <Link to="/" className="text-lg font-bold text-primary">ReadNovel</Link>
+            <span className="text-sm text-muted-foreground">/ Admin Novels</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-slate-400">{user.email}</span>
-            <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-slate-300 hover:text-white gap-1.5">
+            <span className="hidden sm:inline text-xs text-muted-foreground">{user.email}</span>
+            <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-foreground hover:text-foreground gap-1.5">
               <LogOut className="h-4 w-4" /> Sign out
             </Button>
           </div>
@@ -265,11 +267,11 @@ function AdminNovelsPage() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Novels ({novels.length})</h1>
-            <p className="text-sm text-slate-400">Add, edit, bulk-update, or manage chapters for your novels.</p>
+            <h1 className="text-2xl font-bold text-foreground">Novels ({novels.length})</h1>
+            <p className="text-sm text-muted-foreground">Add, edit, bulk-update, or manage chapters for your novels.</p>
           </div>
           <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setSiteImportOpen(true)} className="border-slate-700 text-slate-200 gap-1.5">
+          <Button variant="outline" onClick={() => setSiteImportOpen(true)} className="border-border text-foreground gap-1.5">
             <Upload className="h-4 w-4" /> Site Import
           </Button>
           <Button
@@ -278,7 +280,7 @@ function AdminNovelsPage() {
               setTagDraft("");
               setModalOpen(true);
             }}
-            className="bg-blue-600 hover:bg-blue-500 text-white gap-1.5"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
           >
             <Plus className="h-4 w-4" /> Add Novel
           </Button>
@@ -291,16 +293,16 @@ function AdminNovelsPage() {
             value={search}
             onChange={(e) => (setSearch(e.target.value), setNovelPage(0))}
             placeholder="Search novels by title..."
-            className="max-w-xs bg-slate-900 border-slate-700 text-white"
+            className="max-w-xs bg-background border-border text-foreground"
           />
 
           {selectedIds.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs">
-              <span className="font-medium text-blue-200">{selectedIds.length} selected</span>
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs">
+              <span className="font-medium text-primary">{selectedIds.length} selected</span>
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 border-slate-700 text-xs"
+                className="h-7 border-border text-xs"
                 onClick={() => bulkUpdateMutation.mutate({ ids: selectedIds, patch: { status: "completed" } })}
               >
                 Mark Completed
@@ -308,7 +310,7 @@ function AdminNovelsPage() {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 border-slate-700 text-xs"
+                className="h-7 border-border text-xs"
                 onClick={() => bulkUpdateMutation.mutate({ ids: selectedIds, patch: { status: "ongoing" } })}
               >
                 Mark Ongoing
@@ -316,7 +318,7 @@ function AdminNovelsPage() {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 border-slate-700 text-xs"
+                className="h-7 border-border text-xs"
                 onClick={() => bulkUpdateMutation.mutate({ ids: selectedIds, patch: { language_mode: "dual" } })}
               >
                 Set Dual Lang
@@ -337,9 +339,9 @@ function AdminNovelsPage() {
           )}
         </div>
 
-        <div className="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-[#121822]">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 bg-slate-900/60 text-xs uppercase text-slate-400">
+            <thead className="border-b border-border bg-background/60 text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="p-3 w-10">
                   <input
@@ -355,14 +357,14 @@ function AdminNovelsPage() {
                 <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-border/80">
               {novelsLoading ? (
-                <tr><td colSpan={6} className="p-6 text-center text-slate-400">Loading novels...</td></tr>
+                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Loading novels...</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={6} className="p-6 text-center text-slate-400">No novels found.</td></tr>
+                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No novels found.</td></tr>
               ) : (
                 visibleNovels.map((n) => (
-                  <tr key={n.id} className="hover:bg-slate-900/40">
+                  <tr key={n.id} className="hover:bg-background/40">
                     <td className="p-3">
                       <input
                         type="checkbox"
@@ -375,29 +377,29 @@ function AdminNovelsPage() {
                       />
                     </td>
                     <td className="p-3">
-                      <div className="font-medium text-white">{n.title}</div>
-                      {n.original_title && <div className="text-xs text-slate-400">{n.original_title}</div>}
+                      <div className="font-medium text-foreground">{n.title}</div>
+                      {n.original_title && <div className="text-xs text-muted-foreground">{n.original_title}</div>}
                     </td>
                     <td className="p-3">
-                      <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs capitalize text-slate-300">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize text-foreground">
                         {n.language_mode}
                       </span>
                     </td>
-                    <td className="p-3 capitalize text-slate-300">{n.status}</td>
-                    <td className="p-3 tabular-nums text-slate-300">{n.total_chapters}</td>
+                    <td className="p-3 capitalize text-foreground">{n.status}</td>
+                    <td className="p-3 tabular-nums text-foreground">{n.total_chapters}</td>
                     <td className="p-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <Link
                           to="/admin/novels/$slug/chapters"
                           params={{ slug: n.slug }}
-                          className="inline-flex items-center gap-1 rounded-md bg-blue-600/20 px-2.5 py-1 text-xs font-medium text-blue-300 hover:bg-blue-600/30"
+                          className="inline-flex items-center gap-1 rounded-md bg-primary/20 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/30"
                         >
                           <BookOpen className="h-3.5 w-3.5" /> Chapters
                         </Link>
                         <Link
                           to="/novel/$slug"
                           params={{ slug: n.slug }}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                           title="View public page"
                         >
                           <ExternalLink className="h-4 w-4" />
@@ -405,7 +407,7 @@ function AdminNovelsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(n)}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                           title="Edit novel"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -417,7 +419,7 @@ function AdminNovelsPage() {
                               deleteMutation.mutate([n.id]);
                             }
                           }}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-red-950 hover:text-red-400"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           title="Delete novel"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -431,16 +433,16 @@ function AdminNovelsPage() {
           </table>
         </div>
         {novelPages > 1 && (
-          <div className="mt-3 flex items-center justify-end gap-2 text-xs text-slate-400">
-            <button type="button" disabled={curPage === 0} onClick={() => setNovelPage(curPage - 1)} className="rounded border border-slate-700 px-2 py-1 disabled:opacity-40">Prev</button>
+          <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
+            <button type="button" disabled={curPage === 0} onClick={() => setNovelPage(curPage - 1)} className="rounded border border-border px-2 py-1 disabled:opacity-40">Prev</button>
             <span>Page {curPage + 1} of {novelPages} · {filtered.length} novels</span>
-            <button type="button" disabled={curPage >= novelPages - 1} onClick={() => setNovelPage(curPage + 1)} className="rounded border border-slate-700 px-2 py-1 disabled:opacity-40">Next</button>
+            <button type="button" disabled={curPage >= novelPages - 1} onClick={() => setNovelPage(curPage + 1)} className="rounded border border-border px-2 py-1 disabled:opacity-40">Next</button>
           </div>
         )}
       </main>
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-[#121822] border-slate-800 text-slate-100">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-card border-border text-foreground">
           <DialogHeader>
             <DialogTitle>{form.id ? "Edit Novel" : "Add Novel"}</DialogTitle>
           </DialogHeader>
@@ -467,7 +469,7 @@ function AdminNovelsPage() {
                       slug: f.id ? f.slug : slugifyTitle(e.target.value),
                     }))
                   }
-                  className="mt-1 bg-slate-900 border-slate-700"
+                  className="mt-1 bg-background border-border"
                   required
                 />
               </div>
@@ -476,7 +478,7 @@ function AdminNovelsPage() {
                 <Input
                   value={form.slug}
                   onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-                  className="mt-1 bg-slate-900 border-slate-700"
+                  className="mt-1 bg-background border-border"
                   required
                 />
               </div>
@@ -485,7 +487,7 @@ function AdminNovelsPage() {
                 <Input
                   value={form.original_title}
                   onChange={(e) => setForm((f) => ({ ...f, original_title: e.target.value }))}
-                  className="mt-1 bg-slate-900 border-slate-700"
+                  className="mt-1 bg-background border-border"
                 />
               </div>
               <div>
@@ -493,7 +495,7 @@ function AdminNovelsPage() {
                 <Input
                   value={form.original_author}
                   onChange={(e) => setForm((f) => ({ ...f, original_author: e.target.value }))}
-                  className="mt-1 bg-slate-900 border-slate-700"
+                  className="mt-1 bg-background border-border"
                 />
               </div>
               <div>
@@ -501,7 +503,7 @@ function AdminNovelsPage() {
                 <select
                   value={form.status}
                   onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
                 >
                   {NOVEL_STATUSES.map((s) => (
                     <option key={s} value={s}>{s}</option>
@@ -513,7 +515,7 @@ function AdminNovelsPage() {
                 <select
                   value={form.language_mode}
                   onChange={(e) => setForm((f) => ({ ...f, language_mode: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
                 >
                   <option value="dual">Dual Language (Original + Translated)</option>
                   <option value="single">Single Language</option>
@@ -524,7 +526,7 @@ function AdminNovelsPage() {
                 <select
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
                 >
                   {NOVEL_GENRES.map((g) => (
                     <option key={g} value={g}>{g}</option>
@@ -537,7 +539,7 @@ function AdminNovelsPage() {
                   value={form.cover_url}
                   onChange={(e) => setForm((f) => ({ ...f, cover_url: e.target.value }))}
                   placeholder="https://..."
-                  className="mt-1 bg-slate-900 border-slate-700"
+                  className="mt-1 bg-background border-border"
                 />
               </div>
             </div>
@@ -559,8 +561,8 @@ function AdminNovelsPage() {
                       }
                       className={`rounded-md border px-2 py-1 text-xs transition-colors ${
                         active
-                          ? "border-blue-500 bg-blue-600/20 text-blue-200"
-                          : "border-slate-700 bg-slate-900 text-slate-400 hover:text-white"
+                          ? "border-primary bg-primary/20 text-primary"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {g}
@@ -581,15 +583,15 @@ function AdminNovelsPage() {
                 value={form.synopsis}
                 onChange={(e) => setForm((f) => ({ ...f, synopsis: e.target.value }))}
                 rows={4}
-                className="mt-1 bg-slate-900 border-slate-700"
+                className="mt-1 bg-background border-border"
               />
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setModalOpen(false)} className="border-slate-700">
+              <Button type="button" variant="outline" onClick={() => setModalOpen(false)} className="border-border">
                 Cancel
               </Button>
-              <Button type="submit" disabled={saveMutation.isPending} className="bg-blue-600 hover:bg-blue-500 text-white">
+              <Button type="submit" disabled={saveMutation.isPending} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 {saveMutation.isPending ? "Saving..." : "Save Novel"}
               </Button>
             </div>

@@ -14,7 +14,7 @@ function Stars({ value, onChange }: { value: number; onChange?: (n: number) => v
     <div className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((n) => (
         <Button key={n} type="button" variant="ghost" size="icon" className="h-6 w-6" disabled={!onChange} onClick={() => onChange?.(n)} aria-label={`${n} stars`}>
-          <Star className={`h-4 w-4 ${n <= value ? "fill-amber-400 text-amber-400" : "text-slate-600"}`} />
+          <Star className={`h-4 w-4 ${n <= value ? "fill-warning text-warning" : "text-muted-foreground"}`} />
         </Button>
       ))}
     </div>
@@ -61,30 +61,30 @@ export function Reviews({ novelId, aggregate }: { novelId: string; aggregate: { 
   };
 
   return (
-    <section className="mt-10 border-t border-slate-800 pt-8">
+    <section className="mt-10 border-t border-border pt-8">
       <div className="flex items-center gap-3">
-        <h2 className="text-lg font-semibold text-white">Reviews</h2>
+        <h2 className="text-lg font-semibold text-foreground">Reviews</h2>
         <NovelRating novel={aggregate} showCount />
       </div>
       {user ? (
-        <div className="mt-4 space-y-2 rounded-lg border border-slate-800 bg-[#121822] p-4">
-          <p className="text-sm text-slate-300">{mine ? "Edit your review" : "Write a review"}</p>
+        <div className="mt-4 space-y-2 rounded-lg border border-border bg-card p-4">
+          <p className="text-sm text-foreground">{mine ? "Edit your review" : "Write a review"}</p>
           <Stars value={rating} onChange={setRating} />
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={5000} placeholder="What did you think?" className="w-full rounded-md border border-slate-700 bg-[#0c1017] p-2 text-sm text-slate-100" />
+          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={5000} placeholder="What did you think?" className="w-full rounded-md border border-border bg-background p-2 text-sm text-foreground" />
           <Button onClick={submit}>Save review</Button>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-slate-400"><Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : "/" }} className="text-blue-400 hover:underline">Sign in</Link> to rate and review.</p>
+        <p className="mt-4 text-sm text-muted-foreground"><Link to="/auth" search={{ redirect: typeof window !== "undefined" ? window.location.pathname : "/" }} className="text-primary hover:underline">Sign in</Link> to rate and review.</p>
       )}
       <div className="mt-4 space-y-3">
-        {user && reviews.length === 0 && <p className="text-sm text-slate-500">No reviews yet.</p>}
+        {user && reviews.length === 0 && <p className="text-sm text-muted-foreground">No reviews yet.</p>}
         {reviews.map((r) => (
-          <div key={r.id} className="rounded-lg border border-slate-800/70 p-3">
+          <div key={r.id} className="rounded-lg border border-border/70 p-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm"><span className="font-medium text-slate-200">{r.display_name ?? "Reader"}</span><Stars value={r.rating} /></div>
-              {r.user_id === user?.id && <Button variant="ghost" size="icon" onClick={() => remove(r.id)} aria-label="Delete review"><Trash2 className="h-4 w-4 text-slate-500 hover:text-red-400" /></Button>}
+              <div className="flex items-center gap-2 text-sm"><span className="font-medium text-foreground">{r.display_name ?? "Reader"}</span><Stars value={r.rating} /></div>
+              {r.user_id === user?.id && <Button variant="ghost" size="icon" onClick={() => remove(r.id)} aria-label="Delete review"><Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" /></Button>}
             </div>
-            {r.body && <p className="mt-1 whitespace-pre-line text-sm text-slate-300">{r.body}</p>}
+            {r.body && <p className="mt-1 whitespace-pre-line text-sm text-foreground">{r.body}</p>}
           </div>
         ))}
       </div>
