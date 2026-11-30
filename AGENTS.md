@@ -31,6 +31,7 @@ use the editor.
 - AI translation runs through the `translateAiFn` server function (admin-only); built-in AI uses `@lovable.dev/ai-gateway`, BYOK provider keys stay in the admin's browser and are proxied per request — never store them in the database without the planned key vault.
 - Auto-crawl loops client-side in the chapter manager, using pure helpers in `src/lib/crawl-utils.ts` (tested) for next-link detection and pacing — keeps each server call short for the Worker runtime.
 - Public discovery pages share `publicCatalogOptions` with safe public projections via a publishable server client; this keeps Home, Browse, Rankings, Updates, and Genres consistent without exposing reader data.
+- Homepage showcases use the shared Embla carousel with a pure selection helper; selection stays independently testable without changing public catalog reads.
 - Discovery search, filters, pagination, and ranking modes live in validated URL search parameters so refreshes and shared links preserve the selected view.
 - SiteThemeProvider owns the persisted theme for every page; global semantic tokens adapt imported HSL palettes, including portals and admin panels, so page navigation cannot reset the selection.
 - Chapter URL imports, crawls, and editor fetches share language-aware placement helpers; write only detected columns so importing one language never clears the other, and require an override for uncertain text.
