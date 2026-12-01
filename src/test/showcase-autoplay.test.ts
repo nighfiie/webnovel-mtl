@@ -42,11 +42,11 @@ describe('showcase autoplay', () => {
     act(() => vi.advanceTimersByTime(6000));
     expect(api.scrollNext).toHaveBeenCalledTimes(1);
   });
-  it('does not autoplay with reduced motion', () => {
+  it('still autoplays when the device prefers reduced motion', () => {
     motion.matches = true;
     renderHook(() => useShowcaseAutoplay(api, true, false));
-    act(() => vi.advanceTimersByTime(12000));
-    expect(api.scrollNext).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(6000));
+    expect(api.scrollNext).toHaveBeenCalledTimes(1);
   });
   it('does not autoplay with fewer than two novels', () => {
     renderHook(() => useShowcaseAutoplay(api, false, false));

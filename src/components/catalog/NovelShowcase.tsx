@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Link } from '@tanstack/react-router';
 import { BookOpen, Pause, Play, Sparkles } from 'lucide-react';
 import { useShowcaseAutoplay } from '@/hooks/use-showcase-autoplay';
@@ -16,6 +18,18 @@ export function NovelShowcase({ novels, chapters }: { novels: NovelRecord[]; cha
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [paused, setPaused] = useState(false);
+  const ids = novels.filter(n => n.total_chapters > 0).map(n => n.id);
+  const { data: firstNumbers } = useQuery({
+    queryKey: ['showcase-first-chapters', ids],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const entries = await Promise.all(ids.map(async id => {
+        const { data } = await supabase.from('chapters').select('number').eq('novel_id', id).order('number').limit(1).maybeSingle();
+        return [id, data?.number] as const;
+      }));
+      return Object.fromEntries(entries.filter(([, n]) => n != null)) as Record<string, number>;
+    },
+  });
   useShowcaseAutoplay(api, novels.length > 1, paused || hovered || focused);
   useEffect(() => {
     if (!api) return;
@@ -42,7 +56,8 @@ export function NovelShowcase({ novels, chapters }: { novels: NovelRecord[]; cha
       </div>
       <CarouselContent>
         {novels.map((novel, index) => {
-          const firstChapter = chapters.filter(c => c.novel_id === novel.id).reduce<ShowcaseChapter | undefined>((first, chapter) => !first || chapter.number < first.number ? chapter : first, undefined);
+          const feedFirst = chapters.filter(c => c.novel_id === novel.id).reduce<ShowcaseChapter | undefined>((first, chapter) => !first || chapter.number < first.number ? chapter : first, undefined);
+          const firstNumber = firstNumbers?.[novel.id] ?? feedFirst?.number;
           return <CarouselItem key={novel.id} aria-label={`${index + 1} of ${novels.length}: ${novel.title}`} inert={index !== selected}>
             <div className="grid min-h-96 grid-cols-[6rem_minmax(0,1fr)] content-start gap-x-5 gap-y-4 sm:min-h-80 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8">
               <Link to="/novel/$slug" params={{ slug: novel.slug }} className="sm:row-span-4"><NovelCover novel={novel} className="w-full" /></Link>
@@ -53,7 +68,7 @@ export function NovelShowcase({ novels, chapters }: { novels: NovelRecord[]; cha
               </div>
               <p className="col-span-2 line-clamp-4 font-body-font text-sm leading-7 text-catalog-muted sm:col-span-1">{novel.synopsis}</p>
               <div className="col-span-2 flex flex-wrap gap-4 text-xs text-catalog-muted sm:col-span-1"><NovelRating novel={novel} showCount /><span className="flex items-center gap-1"><BookOpen className="size-3" />{novel.total_chapters} chapters</span></div>
-              <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1">{firstChapter && <Button asChild><Link to="/novel/$slug/chapter/$number" params={{ slug: novel.slug, number: String(firstChapter.number) }}>Start reading</Link></Button>}<Button asChild variant="outline"><Link to="/novel/$slug" params={{ slug: novel.slug }}>Details</Link></Button></div>
+              <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1">{firstNumber != null && <Button asChild><Link to="/novel/$slug/chapter/$number" params={{ slug: novel.slug, number: String(firstNumber) }}>Start reading</Link></Button>}<Button asChild variant="outline"><Link to="/novel/$slug" params={{ slug: novel.slug }}>Details</Link></Button></div>
             </div>
           </CarouselItem>;
         })}

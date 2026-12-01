@@ -9,13 +9,12 @@ type AutoplayApi = {
 export function useShowcaseAutoplay(api: AutoplayApi | undefined, enabled: boolean, paused: boolean) {
   useEffect(() => {
     if (!api || !enabled || paused) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer: ReturnType<typeof setTimeout> | undefined;
     let dragging = false;
     const clear = () => { clearTimeout(timer); timer = undefined; };
     const schedule = () => {
       clear();
-      if (!motion.matches && !document.hidden && !dragging) {
+      if (!document.hidden && !dragging) {
         timer = setTimeout(() => { api.scrollNext(); schedule(); }, 6000);
       }
     };
@@ -24,7 +23,6 @@ export function useShowcaseAutoplay(api: AutoplayApi | undefined, enabled: boole
     api.on('select', schedule);
     api.on('pointerDown', pointerDown);
     api.on('pointerUp', pointerUp);
-    motion.addEventListener('change', schedule);
     document.addEventListener('visibilitychange', schedule);
     schedule();
     return () => {
@@ -32,7 +30,6 @@ export function useShowcaseAutoplay(api: AutoplayApi | undefined, enabled: boole
       api.off('select', schedule);
       api.off('pointerDown', pointerDown);
       api.off('pointerUp', pointerUp);
-      motion.removeEventListener('change', schedule);
       document.removeEventListener('visibilitychange', schedule);
     };
   }, [api, enabled, paused]);
