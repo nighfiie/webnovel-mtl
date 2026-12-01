@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { BookOpen, Sparkles } from 'lucide-react';
+import { BookOpen, Pause, Play, Sparkles } from 'lucide-react';
+import { useShowcaseAutoplay } from '@/hooks/use-showcase-autoplay';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '@/components/ui/carousel';
 import { NovelRating } from '@/components/NovelRating';
@@ -12,6 +13,10 @@ type ShowcaseChapter = Pick<ChapterRecord, 'novel_id' | 'number'>;
 export function NovelShowcase({ novels, chapters }: { novels: NovelRecord[]; chapters: ShowcaseChapter[] }) {
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [paused, setPaused] = useState(false);
+  useShowcaseAutoplay(api, novels.length > 1, paused || hovered || focused);
   useEffect(() => {
     if (!api) return;
     const update = () => setSelected(api.selectedScrollSnap());
@@ -22,11 +27,15 @@ export function NovelShowcase({ novels, chapters }: { novels: NovelRecord[]; cha
   }, [api]);
 
   return <section className="mt-7 border-b border-catalog-border pb-6" aria-label="Recently added novel showcase">
-    <Carousel opts={{ loop: novels.length > 1 }} setApi={setApi} aria-label="Recently added novels">
+    <Carousel opts={{ loop: novels.length > 1 }} setApi={setApi} aria-label="Recently added novels"
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm text-catalog-gold"><Sparkles className="size-4" />Recently Added</h2>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="mr-2 text-xs tabular-nums text-catalog-muted" aria-live="polite" aria-atomic="true">{selected + 1} / {novels.length}</span>
+          <span className="mr-2 text-xs tabular-nums text-catalog-muted" aria-live={paused || hovered || focused ? 'polite' : 'off'} aria-atomic="true">{selected + 1} / {novels.length}</span>
+          {novels.length > 1 && <Button variant="outline" size="icon" className="size-8 rounded-md" aria-label={paused ? 'Resume automatic slides' : 'Pause automatic slides'} title={paused ? 'Resume automatic slides' : 'Pause automatic slides'} onClick={() => setPaused(value => !value)}>{paused ? <Play className="size-4" /> : <Pause className="size-4" />}</Button>}
           <CarouselPrevious className="static translate-y-0 rounded-md" title="Previous novel" />
           <CarouselNext className="static translate-y-0 rounded-md" title="Next novel" />
         </div>
