@@ -2,12 +2,11 @@ import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { authDestination } from "@/lib/account-validation";
+import { authDestination, isLovableManagedHost } from "@/lib/account-validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -98,16 +97,30 @@ function AuthPage() {
     }
   };
 
-  const handleOAuth = async (provider: "google") => {
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: `${window.location.origin}/auth?redirect=${encodeURIComponent(authDestination(redirectTo, true))}`,
-    });
-    if (result.error) {
-      toast.error(result.error.message || "Sign-in failed");
+  const handleOAuth = async () => {
+    const callbackUrl = `${window.location.origin}/auth?redirect=${encodeURIComponent(authDestination(redirectTo, true))}`;
+
+    // On Lovable's own hosts the managed broker handles the provider redirect;
+    // everywhere else the auth backend must be called directly.
+    if (isLovableManagedHost(window.location.hostname)) {
+      const { lovable } = await import("@/integrations/lovable/index");
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: callbackUrl });
+      if (result.error) {
+        toast.error(result.error.message || "Sign-in failed");
+        return;
+      }
+      if (!result.redirected) {
+        await goAfterLogin();
+      }
       return;
     }
-    if (!result.redirected) {
-      await goAfterLogin();
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callbackUrl },
+    });
+    if (error) {
+      toast.error(error.message || "Sign-in failed");
     }
   };
 
@@ -138,7 +151,7 @@ function AuthPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleOAuth("google")}
+              onClick={handleOAuth}
               className="w-full h-10 bg-background border-border text-foreground hover:bg-muted hover:text-foreground gap-2.5"
             >
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-[18px] w-[18px]">

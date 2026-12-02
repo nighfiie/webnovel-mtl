@@ -1,3 +1,21 @@
+const LOVABLE_MANAGED_HOSTS = [
+  'lovable.app',
+  'lovableproject.com',
+  'lovableproject-dev.com',
+  'lovable.dev',
+  'gptengineer.app',
+  'gptengineer.run',
+  'gpt-eng.com',
+];
+
+// Lovable's hosting serves the managed OAuth broker at /~oauth/initiate. Anywhere
+// else (a Vercel mirror, a custom domain) that route does not exist, so sign-in
+// must go straight to the auth backend instead.
+export function isLovableManagedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return LOVABLE_MANAGED_HOSTS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
+
 export function authDestination(value: unknown, isAdmin = false): string {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s\u0000-\u001f]/.test(value)) return '/';
   const path = value.split(/[?#]/)[0] ?? '/';

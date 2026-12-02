@@ -50,3 +50,4 @@ use the editor.
 
 - Profile settings use owner-scoped browser queries under the authenticated layout and a shared profile query key; account menus read the same profile so saved names and avatars stay consistent.
 - Authentication defaults to Home and validates explicit return paths against the authenticated admin role, preventing ordinary readers from landing in Admin Studio.
+- Social sign-in picks its transport from the serving host: the managed broker only on Lovable-hosted domains, the auth backend directly everywhere else, so mirrored deployments on other hosts still reach the provider.
