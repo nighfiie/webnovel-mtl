@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { BookOpen, Menu, Search, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useSessionUser } from '@/hooks/use-session-user';
+import { useIsAdmin } from '@/hooks/use-is-admin';
+import { AccountMenu } from '@/components/AccountMenu';
 import { ThemePicker } from '@/components/SiteTheme';
 
 const nav = [
@@ -12,7 +13,7 @@ const nav = [
   { to: '/updates', label: 'Updates' }, { to: '/library', label: 'My Library' },
 ] as const;
 export function CatalogShell({ children }: { children: ReactNode }) {
-  const user = useSessionUser();
+  const admin = useIsAdmin();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState('');
@@ -29,13 +30,13 @@ export function CatalogShell({ children }: { children: ReactNode }) {
             <input aria-label="Search novels" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search novels…" className="h-9 w-full rounded-md border border-catalog-border bg-catalog-background pl-8 pr-2 text-sm" />
           </form>
           <ThemePicker />
-          <Button asChild size="sm"><Link to={user ? '/library' : '/auth'}>{user ? 'My Library' : 'Sign in'}</Link></Button>
+          <AccountMenu />
           <Button variant="ghost" size="icon" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(!menu)} className="xl:hidden"><Menu /></Button>
           {menu && <nav aria-label="Mobile" className="flex w-full flex-wrap gap-3 border-t border-catalog-border pt-3">{nav.map(n => <Button key={n.to} asChild variant="ghost" size="sm"><Link to={n.to}>{n.label}</Link></Button>)}<form className="w-full" onSubmit={e => {e.preventDefault(); void navigate({to:'/browse',search:{q:query}});}}><input aria-label="Mobile search novels" placeholder="Search novels…" value={query} onChange={e=>setQuery(e.target.value)} className="w-full rounded-md border border-catalog-border bg-catalog-background p-2" /></form></nav>}
         </div>
       </header>
       <main id="main" className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-      <footer className="mx-auto mt-10 flex max-w-7xl flex-wrap justify-between gap-3 border-t border-catalog-border px-4 py-6 text-sm text-catalog-muted"><span>ReadNovel</span><Link to="/browse">Browse novels</Link><Link to="/library">My Library</Link>{user && <Link to="/admin">Admin Studio</Link>}</footer>
+      <footer className="mx-auto mt-10 flex max-w-7xl flex-wrap justify-between gap-3 border-t border-catalog-border px-4 py-6 text-sm text-catalog-muted"><span>ReadNovel</span><Link to="/browse">Browse novels</Link><Link to="/library">My Library</Link>{admin && <Link to="/admin">Admin Studio</Link>}</footer>
     </div>
   </>;
 }

@@ -13,3 +13,7 @@
 - [x] Add domain selector profiles shared by chapter imports and editor fetching; browser persistence and LNMTL extraction verified.
 - [x] Stitch chapter continuation pages without following next-chapter links; verified a two-page chapter followed by a separate next chapter through an admin crawl.
 - [x] Add floating import/translation progress and newest-first chapter length logs; real CSV imports, AI translation save/readback, rate-limit logging, and mobile layout verified with a temporary test admin.
+
+- [x] Redirect reader sign-ins/registrations to Home, preserve safe reader return links, and reject non-admin admin redirects.
+- [x] Remove Lovable sign-in; retain Google and email.
+- [x] Add protected profile settings (display name/avatar URL, password changes, reading summary) and account navigation; signed-in name save/readback, redirect behavior, sign-out, and mobile verified; 92 tests pass.

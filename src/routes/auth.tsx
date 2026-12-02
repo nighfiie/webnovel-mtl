@@ -1,8 +1,8 @@
 import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
+import { authDestination } from "@/lib/account-validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,14 +11,14 @@ import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
-    redirect: typeof search["redirect"] === "string" ? search["redirect"] : "/admin",
+    redirect: typeof search["redirect"] === "string" ? search["redirect"] : "/",
   }),
   head: () => ({
     meta: [
       { title: "Sign In — ReadNovel" },
-      { name: "description", content: "Sign in to manage novels, chapters, and translations on ReadNovel." },
+      { name: "description", content: "Sign in to save your favorite novels and manage your reading profile on ReadNovel." },
       { property: "og:title", content: "Sign In — ReadNovel" },
-      { property: "og:description", content: "Sign in to manage novels, chapters, and translations on ReadNovel." },
+      { property: "og:description", content: "Sign in to save your favorite novels and manage your reading profile on ReadNovel." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -35,14 +35,24 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
 
+  const goAfterLogin = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    let isAdmin = false;
+    if (redirectTo.startsWith("/admin")) {
+      const { data, error } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+      isAdmin = !error && Boolean(data);
+    }
+    await navigate({ href: authDestination(redirectTo, isAdmin), replace: true });
+  }, [navigate, redirectTo]);
+
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
-        const safeTarget = redirectTo.startsWith("/") ? redirectTo : "/admin";
-        navigate({ to: safeTarget as "/admin", replace: true });
+        void goAfterLogin();
       }
     });
-  }, [navigate, redirectTo]);
+  }, [goAfterLogin]);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,7 +78,7 @@ function AuthPage() {
         if (error) throw error;
         if (data.session) {
           toast.success("Account created!");
-          navigate({ to: "/admin", replace: true });
+          await navigate({ to: "/", replace: true });
         } else {
           setConfirmMessage("Check your email to confirm your account before signing in.");
         }
@@ -79,8 +89,7 @@ function AuthPage() {
         });
         if (error) throw error;
         toast.success("Signed in");
-        const safeTarget = redirectTo.startsWith("/") ? redirectTo : "/admin";
-        navigate({ to: safeTarget as "/admin", replace: true });
+        await goAfterLogin();
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Authentication failed");
@@ -89,17 +98,16 @@ function AuthPage() {
     }
   };
 
-  const handleOAuth = async (provider: "google" | "lovable") => {
+  const handleOAuth = async (provider: "google") => {
     const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
+      redirect_uri: `${window.location.origin}/auth?redirect=${encodeURIComponent(authDestination(redirectTo, true))}`,
     });
     if (result.error) {
       toast.error(result.error.message || "Sign-in failed");
       return;
     }
     if (!result.redirected) {
-      const safeTarget = redirectTo.startsWith("/") ? redirectTo : "/admin";
-      navigate({ to: safeTarget as "/admin", replace: true });
+      await goAfterLogin();
     }
   };
 
@@ -115,7 +123,7 @@ function AuthPage() {
             {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Access your novel library and admin tools
+            Your library, reading history, and favorite novels
           </p>
         </div>
 
@@ -140,15 +148,6 @@ function AuthPage() {
                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
               </svg>
               Continue with Google
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleOAuth("lovable")}
-              className="w-full h-10 bg-background border-border text-foreground hover:bg-muted gap-2.5"
-            >
-              <LovableMark className="h-[18px] w-[18px]" />
-              Continue with Lovable
             </Button>
             <div className="relative py-2">
               <div className="absolute inset-0 flex items-center">

@@ -1,3 +1,4 @@
+import { AccountMenu } from "@/components/AccountMenu";
 import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ function LibraryPage() {
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Novel Library</h1>
-          <div className="flex gap-2"><ThemePicker />
+          <div className="flex gap-2"><ThemePicker /><AccountMenu />
             <Link to="/" className="rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:bg-muted">Home</Link>
             {random && (
               <Link to="/novel/$slug" params={{ slug: random.slug }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary">

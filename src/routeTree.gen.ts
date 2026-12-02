@@ -18,6 +18,7 @@ import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as NovelSlugRouteImport } from './routes/novel.$slug'
 import { Route as Show_allCategoriesRouteImport } from './routes/show_all_.categories'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -69,6 +70,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const NovelSlugRoute = NovelSlugRouteImport.update({
   id: '/novel/$slug',
   path: '/novel/$slug',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/updates': typeof UpdatesRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/profile': typeof AuthenticatedProfileRoute
   '/novel/$slug': typeof NovelSlugRoute
   '/show_all/categories': typeof Show_allCategoriesRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/rankings': typeof RankingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/updates': typeof UpdatesRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/novel/$slug': typeof NovelSlugRoute
   '/show_all/categories': typeof Show_allCategoriesRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/updates': typeof UpdatesRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/novel/$slug': typeof NovelSlugRoute
   '/show_all_/categories': typeof Show_allCategoriesRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/updates'
     | '/admin'
+    | '/profile'
     | '/novel/$slug'
     | '/show_all/categories'
     | '/admin/'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/rankings'
     | '/reset-password'
     | '/updates'
+    | '/profile'
     | '/novel/$slug'
     | '/show_all/categories'
     | '/admin'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/updates'
     | '/_authenticated/admin'
+    | '/_authenticated/profile'
     | '/novel/$slug'
     | '/show_all_/categories'
     | '/_authenticated/admin/'
@@ -281,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/novel/$slug': {
       id: '/novel/$slug'
       path: '/novel/$slug'
@@ -345,10 +364,12 @@ const AuthenticatedAdminRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
