@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ArrowLeft, Globe, Layers, Settings, Pencil } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { supabase } from "@/integrations/supabase/client";
+import { NovelReadingStatus } from "@/components/social/NovelReadingStatus";
 import { BookmarkButton } from "@/components/social/BookmarkButton";
 import { NovelRating } from "@/components/NovelRating";
 import { Reviews } from "@/components/social/Reviews";
@@ -168,6 +169,8 @@ function NovelDetailPage() {
                 {novel.synopsis}
               </p>
             )}
+
+            <NovelReadingStatus novelId={novel.id} slug={novel.slug} numbers={chapters.map(c => c.number)} loading={chaptersLoading || chaptersError} />
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {firstChapter && (

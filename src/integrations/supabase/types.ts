@@ -14,20 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookmark_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bookmarks: {
         Row: {
+          category_id: string | null
           created_at: string
           id: string
           novel_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
+          category_id?: string | null
           created_at?: string
           id?: string
           novel_id: string
           user_id: string
         }
         Update: {
+          category_id?: string | null
           created_at?: string
           id?: string
           novel_id?: string
@@ -40,6 +66,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "novels"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookmarks_owned_category_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "bookmark_categories"
+            referencedColumns: ["id", "user_id"]
           },
         ]
       }
@@ -55,6 +88,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content_original?: string | null
           content_translated?: string | null
@@ -95,6 +129,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           chapter_id: string
@@ -152,6 +187,7 @@ export type Database = {
           view_count: number
           weekly_views: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
           cover_url?: string | null
@@ -212,6 +248,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -235,6 +272,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chapter_number: number
           novel_id: string
@@ -267,6 +305,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -308,6 +347,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

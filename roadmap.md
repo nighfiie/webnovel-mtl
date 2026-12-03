@@ -17,3 +17,5 @@
 - [x] Redirect reader sign-ins/registrations to Home, preserve safe reader return links, and reject non-admin admin redirects.
 - [x] Remove Lovable sign-in; retain Google and email.
 - [x] Add protected profile settings (display name/avatar URL, password changes, reading summary) and account navigation; signed-in name save/readback, redirect behavior, sign-out, and mobile verified; 92 tests pass.
+- [x] Show last-read chapter and resume action on novel pages; saved chapter and resume link verified with a signed-in reader.
+- [x] Add private custom bookmark categories, management and filtering on novels and library; creation, moves, rename, deletion preserving bookmarks, refresh persistence and mobile verified; 103 tests pass.

@@ -43,6 +43,13 @@
       "when": 1795655567549,
       "tag": "0005_scope_social_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796285572444,
+      "tag": "0006_bookmark_categories",
+      "breakpoints": true
     }
   ]
 }

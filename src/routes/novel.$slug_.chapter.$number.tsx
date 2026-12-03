@@ -1,6 +1,6 @@
 import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Columns2, Download, Languages, List, Minus, Plus, Type, Pencil } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/novel/$slug_/chapter/$number")({
 });
 
 function ChapterReaderPage() {
+  const queryClient = useQueryClient();
   const { slug, number } = Route.useParams();
   const chapterNum = Number(number);
   const [displayMode, setDisplayMode] = useState<DisplayMode>("translated");
@@ -117,9 +118,14 @@ function ChapterReaderPage() {
     } catch { /* storage unavailable */ }
     supabase.auth.getUser().then(({ data }) => {
       if (!data.user) return;
-      void supabase.from("reading_progress").upsert({ user_id: data.user.id, novel_id: novel.id, chapter_number: chapter.number, updated_at: new Date().toISOString() });
+      void supabase.from("reading_progress").upsert({ user_id: data.user.id, novel_id: novel.id, chapter_number: chapter.number, updated_at: new Date().toISOString() }).then(({ error }) => {
+        if (!error) {
+          void queryClient.invalidateQueries({ queryKey: ["reader-library", data.user?.id] });
+          void queryClient.invalidateQueries({ queryKey: ["profile-reading", data.user?.id] });
+        }
+      });
     });
-  }, [novel, chapter, slug]);
+  }, [novel, chapter, slug, queryClient]);
 
   if (isLoading || !novel) {
     return (
