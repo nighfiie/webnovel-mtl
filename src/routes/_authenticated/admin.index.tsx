@@ -1,9 +1,10 @@
+import { SiteBrand } from "@/components/SiteBrand";
 import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { BookOpen, Edit3, ExternalLink, LogOut, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { Settings, BookOpen, Edit3, ExternalLink, LogOut, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -252,10 +253,11 @@ function AdminNovelsPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <ThemePicker />
           <div className="flex items-center gap-4">
-            <Link to="/" className="text-lg font-bold text-primary">ReadNovel</Link>
+            <Link to="/" className="text-lg font-bold text-primary"><SiteBrand iconClassName="text-primary" /></Link>
             <span className="text-sm text-muted-foreground">/ Admin Novels</span>
           </div>
           <div className="flex items-center gap-3">
+            <Button asChild variant="outline" size="sm" className="gap-1.5"><Link to="/admin/settings"><Settings className="h-4 w-4" /> Site Settings</Link></Button>
             <span className="hidden sm:inline text-xs text-muted-foreground">{user.email}</span>
             <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-foreground hover:text-foreground gap-1.5">
               <LogOut className="h-4 w-4" /> Sign out

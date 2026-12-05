@@ -1,3 +1,4 @@
+import { SiteBrand } from "@/components/SiteBrand";
 import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -130,7 +131,7 @@ function AuthPage() {
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-xl">
         <div className="mb-6 text-center">
           <Link to="/" className="text-xl font-bold tracking-tight text-primary">
-            ReadNovel
+            <SiteBrand iconClassName="text-primary" />
           </Link>
           <h1 className="mt-3 text-2xl font-semibold text-foreground">
             {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Reset password"}

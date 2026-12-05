@@ -1,4 +1,5 @@
 import { SiteThemeProvider } from "@/components/SiteTheme";
+import { SiteBrandSync } from "@/components/SiteBrand";
 import { useMatches as useImportedMatches } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -153,6 +154,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SiteThemeProvider>
+        <SiteBrandSync />
         <Outlet />
         <Toaster richColors position="bottom-right" />
       </SiteThemeProvider>

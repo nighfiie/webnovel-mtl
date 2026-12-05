@@ -1,3 +1,4 @@
+import { SiteName } from "@/components/SiteBrand";
 import { ThemePicker } from "@/components/SiteTheme";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -75,7 +76,7 @@ function NovelDetailPage() {
           <ThemePicker />
           <div className="flex items-center gap-3">
             <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-foreground">
-              <ArrowLeft className="h-4 w-4" /> ReadNovel
+              <ArrowLeft className="h-4 w-4" /> <SiteName />
             </Link>
           </div>
           <div className="flex items-center gap-3">

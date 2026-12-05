@@ -53,3 +53,4 @@ use the editor.
 - Social sign-in picks its transport from the serving host: the managed broker only on Lovable-hosted domains, the auth backend directly everywhere else, so mirrored deployments on other hosts still reach the provider.
 
 - Reader library queries share an owner-scoped, range-batched cache across novel status and bookmark controls; category assignments use an owner-matching foreign key and deletion preserves bookmarks to prevent cross-account assignments or lost saves.
+- Site branding (name, tagline, logo, Ko-fi/Patreon) lives in the single-row `site_settings` table (admin-write, public-read) read via `siteSettingsOptions`; uploaded logos sit in the private `site-assets` bucket and are shown through signed URLs because the workspace blocks public buckets.

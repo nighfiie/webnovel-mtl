@@ -19,3 +19,4 @@
 - [x] Add protected profile settings (display name/avatar URL, password changes, reading summary) and account navigation; signed-in name save/readback, redirect behavior, sign-out, and mobile verified; 92 tests pass.
 - [x] Show last-read chapter and resume action on novel pages; saved chapter and resume link verified with a signed-in reader.
 - [x] Add private custom bookmark categories, management and filtering on novels and library; creation, moves, rename, deletion preserving bookmarks, refresh persistence and mobile verified; 103 tests pass.
+- [x] Site settings: admin-editable website name, tagline, logo (upload or link) and Ko-fi/Patreon footer links, applied site-wide.

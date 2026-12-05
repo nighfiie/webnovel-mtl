@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/hooks/use-site-settings";
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -15,12 +16,15 @@ export const Route = createFileRoute('/')({
   errorComponent: CatalogError, notFoundComponent: CatalogNotFound,
   component: HomePage,
 });
+function HomeHeading() {
+  const { site_name, tagline } = useSiteSettings();
+  return <><h1 className="font-display-font text-2xl">{site_name}</h1>{tagline && <p className="mt-2 text-sm text-catalog-muted">{tagline}</p>}</>;
+}
 function HomePage() {
   const { data: { novels, chapters } } = useSuspenseQuery(publicCatalogOptions);
   const showcase = selectShowcaseNovels(novels);
   return <CatalogShell>
-    <h1 className="font-display-font text-2xl">ReadNovel</h1>
-    <p className="mt-2 text-sm text-catalog-muted">Wuxia, Light and Korean Novels</p>
+    <HomeHeading />
     {!showcase.length ? <EmptyCatalog message="New novels are coming soon." /> : <NovelShowcase novels={showcase} chapters={chapters} />}
     <div className="mt-6 flex flex-wrap gap-2">{catalogLabels(novels).slice(0,16).map(g=><Button key={g.label} asChild variant="outline" size="sm"><Link to="/browse" search={{genre:g.label}}>{g.label}<span className="text-catalog-muted">{g.count}</span></Link></Button>)}</div>
     <section className="mt-10 grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-2 [&>div]:min-w-0">

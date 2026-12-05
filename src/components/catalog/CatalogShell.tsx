@@ -1,7 +1,8 @@
 import { Link, useNavigate, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { BookOpen, Menu, Search, RefreshCw } from 'lucide-react';
+import { Menu, Search, RefreshCw } from 'lucide-react';
+import { DonationLinks, SiteBrand, SiteName } from '@/components/SiteBrand';
 import { Button } from '@/components/ui/button';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { AccountMenu } from '@/components/AccountMenu';
@@ -21,7 +22,7 @@ export function CatalogShell({ children }: { children: ReactNode }) {
     <div className="catalog-shell min-h-screen bg-catalog-background text-catalog-foreground">
       <header className="sticky top-0 z-40 border-b border-catalog-border bg-catalog-background">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-4 px-4 py-3">
-          <Link to="/" className="mr-3 flex items-center gap-2 font-display-font text-xl"><BookOpen className="size-6 text-catalog-primary" />ReadNovel</Link>
+          <Link to="/" className="mr-3 flex items-center gap-2 font-display-font text-xl"><SiteBrand /></Link>
           <nav aria-label="Main" className="hidden flex-1 items-center gap-5 xl:flex">
             {nav.map(n => <Link key={n.to} to={n.to} className="text-sm text-catalog-muted hover:text-catalog-foreground" activeProps={{ className: 'text-catalog-foreground underline decoration-catalog-primary underline-offset-8' }} activeOptions={{ exact: true }}>{n.label}</Link>)}
           </nav>
@@ -36,7 +37,7 @@ export function CatalogShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-      <footer className="mx-auto mt-10 flex max-w-7xl flex-wrap justify-between gap-3 border-t border-catalog-border px-4 py-6 text-sm text-catalog-muted"><span>ReadNovel</span><Link to="/browse">Browse novels</Link><Link to="/library">My Library</Link>{admin && <Link to="/admin">Admin Studio</Link>}</footer>
+      <footer className="mx-auto mt-10 flex max-w-7xl flex-wrap justify-between gap-3 border-t border-catalog-border px-4 py-6 text-sm text-catalog-muted"><span><SiteName /></span><DonationLinks /><Link to="/browse">Browse novels</Link><Link to="/library">My Library</Link>{admin && <Link to="/admin">Admin Studio</Link>}</footer>
     </div>
   </>;
 }

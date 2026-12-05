@@ -341,6 +341,40 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: {
+          id: number
+          kofi_username: string | null
+          logo_path: string | null
+          logo_url: string | null
+          patreon_username: string | null
+          site_name: string
+          tagline: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          kofi_username?: string | null
+          logo_path?: string | null
+          logo_url?: string | null
+          patreon_username?: string | null
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          kofi_username?: string | null
+          logo_path?: string | null
+          logo_url?: string | null
+          patreon_username?: string | null
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
