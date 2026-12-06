@@ -219,7 +219,8 @@ export async function translateChapterText(options: {
         targetLang,
         options.signal,
       );
-    } catch {
+    } catch (err) {
+      if (options.signal?.aborted) throw err;
       // Fallback to server-side Google Translate if browser fetch fails
     }
   }

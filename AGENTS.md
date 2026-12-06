@@ -47,6 +47,8 @@ use the editor.
 - Domain selector profiles are browser-persisted and validated by the scraper; HTML extraction uses a shared pure CSS-selector parser so fallback and Firecrawl follow identical rules.
 - Continuation stitching runs client-side with one server request per page and explicit next-page selectors, same-origin/loop/page guards; never infer continuation from a next-chapter link.
 - Import and translation activity uses shared newest-first logs and floating panels; logs survive completion until dismissed so failed chapter lengths remain inspectable.
+- Bulk translation plans inclusive numeric ranges independently of table pagination; check current saved text before skipping, and update the chapter cache after each save so retries do not redo successful work.
+- Bulk and single translation share conservative leading-title removal and browser-persisted per-novel exclusion settings; clean translation input/output without overwriting original text.
 
 - Profile settings use owner-scoped browser queries under the authenticated layout and a shared profile query key; account menus read the same profile so saved names and avatars stay consistent.
 - Authentication defaults to Home and validates explicit return paths against the authenticated admin role, preventing ordinary readers from landing in Admin Studio.

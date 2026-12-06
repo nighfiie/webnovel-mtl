@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Download, Edit3, ExternalLink, Languages, Plus, Settings2, Square, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Download, Edit3, ExternalLink, Languages, Plus, RotateCcw, Settings2, Square, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,9 @@ import { JobActivity, JobLog } from "@/components/admin/JobActivity";
 import { matchProfile } from "@/lib/scraper-profiles";
 import { stitchChapterPages } from "@/lib/chapter-stitching";
 import { prependJobLog, type JobLogEntry } from "@/lib/job-log";
+import { BulkTranslationDialog, type BulkTranslationOptions } from "@/components/admin/BulkTranslationDialog";
+import { useTranslationCleanup } from "@/hooks/use-translation-cleanup";
+import { cleanTranslationBody, planTranslation } from "@/lib/translation-job";
 import { collectChapterPages } from "@/lib/chapter-navigation";
 import { GENRE_PRESETS, type GenrePreset } from "@/lib/translation-prompts";
 import type { AiProvider } from "@/lib/ai-translate.functions";
@@ -112,6 +115,17 @@ function AdminChaptersPage() {
   const [bulkTranslating, setBulkTranslating] = useState(false);
   const [translateProgress, setTranslateProgress] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const [translateOpen, setTranslateOpen] = useState(false);
+  const [translateOptions, setTranslateOptions] = useState<BulkTranslationOptions>({ scope: "range", from: "1", to: "1000", selectedIds: [], overwrite: false, stopOnError: false });
+  const { cleanup, setCleanup } = useTranslationCleanup(slug);
+  const [failedIds, setFailedIds] = useState<string[]>([]);
+  const [translationPaused, setTranslationPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const toggleTranslationPause = () => { pausedRef.current = !pausedRef.current; setTranslationPaused(pausedRef.current); };
+  const openTranslation = (scope: BulkTranslationOptions["scope"] = "range") => {
+    setTranslateOptions(prev => ({ ...prev, scope, selectedIds }));
+    setTranslateOpen(true);
+  };
 
   const { data: novel } = useQuery({
     queryKey: ["novel", slug],
@@ -355,73 +369,97 @@ function AdminChaptersPage() {
     }
   };
 
-  const handleBulkTranslate = async () => {
-    const targets = chapters.filter((c) => selectedIds.includes(c.id));
-    if (targets.length === 0) return;
+  let translationError: string | null = null;
+  let translationPlan: ReturnType<typeof planTranslation<ChapterRecord>> | null = null;
+  try { translationPlan = planTranslation(chapters, translateOptions); }
+  catch (err) { translationError = err instanceof Error ? err.message : "Invalid chapter range"; }
 
+  const handleBulkTranslate = async (retryIds?: string[]) => {
+    if (bulkTranslating || !novel) return;
+    const plan = retryIds ? planTranslation(chapters, { ...translateOptions, scope: "selected", selectedIds: retryIds }) : translationPlan;
+    if (!plan || !plan.targets.length) return;
+    if (translateOptions.overwrite && !window.confirm(`Replace translations for ${plan.targets.length} chapter(s)?`)) return;
+    const targets = plan.targets;
     const controller = new AbortController();
     abortRef.current = controller;
+    pausedRef.current = false;
+    setTranslationPaused(false);
+    setTranslateOpen(false);
     setTranslateLogs([]);
+    setFailedIds([]);
     setBulkTranslating(true);
     let done = 0;
-
-    for (let i = 0; i < targets.length; i++) {
-      if (controller.signal.aborted) break;
-      const ch = targets[i];
-      if (!ch) continue;
-      if (!ch.content_original?.trim()) { logTranslate(`Ch. ${ch.number}: skipped, no original text · 0 characters`); continue; }
-      logTranslate(`Translating Ch. ${ch.number}: ${ch.title} · ${formatTextLength(ch.content_original)}`);
-      const originalText = ch.content_original;
-      setTranslateProgress(`Translating Ch. ${ch.number} (${i + 1} / ${targets.length})...`);
-      try {
-        const run = () =>
-          translateChapterText({
-            text: originalText,
-            engine: translateEngine,
-            localLlmConfig: llmConfig,
-            aiSettings,
-            signal: controller.signal,
-          });
-        let translated: string;
+    let skipped = plan.skippedTranslated + plan.empty.length;
+    const failed: string[] = [];
+    let stoppedOnError = false;
+    logTranslate(`${targets.length} queued · ${plan.skippedTranslated} already translated skipped · ${plan.empty.length} without original text skipped`);
+    const waitForResume = async () => {
+      while (pausedRef.current && !controller.signal.aborted) await new Promise(resolve => setTimeout(resolve, 200));
+      if (controller.signal.aborted) throw new Error("Stopped");
+    };
+    try {
+      for (let i = 0; i < targets.length; i++) {
+        if (controller.signal.aborted) break;
+        const queued = targets[i];
+        if (!queued) continue;
         try {
-          translated = await run();
-        } catch {
-          if (controller.signal.aborted) break;
-          logTranslate(`Retrying Ch. ${ch.number} · ${formatTextLength(originalText)}`, "error");
-          setTranslateProgress(`Retrying Ch. ${ch.number}...`);
-          await new Promise((r) => setTimeout(r, 3000));
-          translated = await run();
-        }
-        let newTitle = ch.title;
-        if (ch.title?.trim()) {
-          try {
+          await waitForResume();
+          // Check current saved state, not a snapshot taken before a long-running job.
+          const { data: ch, error: readError } = await supabase.from("chapters").select("id, title, number, content_original, content_translated").eq("novel_id", novel.id).eq("id", queued.id).single();
+          if (readError) throw readError;
+          if (!translateOptions.overwrite && ch.content_translated?.trim()) { skipped++; logTranslate(`Ch. ${ch.number}: skipped, already translated`); continue; }
+          const originalText = cleanTranslationBody(ch.content_original ?? "", [ch.title], cleanup);
+          if (!originalText) { skipped++; logTranslate(`Ch. ${ch.number}: skipped, no original text after exclusions`); continue; }
+          logTranslate(`Translating Ch. ${ch.number}: ${ch.title} · ${formatTextLength(originalText)}`);
+          setTranslateProgress(`Translating Ch. ${ch.number} (${i + 1} / ${targets.length})...`);
+          const run = async () => {
+            await waitForResume();
+            return translateChapterText({ text: originalText, engine: translateEngine, localLlmConfig: llmConfig, aiSettings, signal: controller.signal });
+          };
+          let translated: string;
+          try { translated = await run(); }
+          catch (err) {
+            if (controller.signal.aborted) throw err;
+            logTranslate(`Retrying Ch. ${ch.number} · ${formatTextLength(originalText)}`, "error");
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            translated = await run();
+          }
+          let newTitle = ch.title;
+          if (ch.title?.trim()) {
+            await waitForResume();
             const t = await translateChapterText({ text: ch.title, engine: translateEngine, localLlmConfig: llmConfig, aiSettings, signal: controller.signal });
-            if (t.trim()) newTitle = t.trim().split("\n")[0]?.trim() || ch.title;
-          } catch { logTranslate(`Ch. ${ch.number}: title translation failed; original title kept`, "error"); }
+            newTitle = t.trim().split("\n")[0]?.trim() || ch.title;
+          }
+          translated = cleanTranslationBody(translated, [ch.title, newTitle], cleanup);
+          if (!translated.trim()) throw new Error("Translation is empty after exclusions; existing text was kept");
+          await waitForResume();
+          const update = { title: newTitle, content_translated: translated, updated_at: new Date().toISOString() };
+          const { error } = await supabase.from("chapters").update(update).eq("novel_id", novel.id).eq("id", ch.id);
+          if (error) throw error;
+          queryClient.setQueryData<ChapterRecord[]>(["admin-chapters", novel.id], prev => prev?.map(row => row.id === ch.id ? { ...row, ...update } : row));
+          queryClient.invalidateQueries({ queryKey: ["admin-chapter", ch.id] });
+          logTranslate(`Ch. ${ch.number}: ${newTitle} · Original: ${formatTextLength(originalText)} · Translated: ${formatTextLength(translated)}`, "success");
+          done++;
+        } catch (err) {
+          if (controller.signal.aborted) break;
+          failed.push(queued.id);
+          setFailedIds([...failed]);
+          logTranslate(`Ch. ${queued.number}: ${err instanceof Error ? err.message : "Translation error"}`, "error");
+          if (translateOptions.stopOnError) { stoppedOnError = true; break; }
         }
-        if (controller.signal.aborted) break;
-        const { error } = await supabase
-          .from("chapters")
-          .update({ title: newTitle, content_translated: translated, updated_at: new Date().toISOString() })
-          .eq("id", ch.id);
-        if (error) throw error;
-        logTranslate(`Ch. ${ch.number}: ${newTitle} · Original: ${formatTextLength(originalText)} · Translated: ${formatTextLength(translated)}`, "success");
-        done++;
-      } catch (err) {
-        if (controller.signal.aborted) break;
-        logTranslate(`Ch. ${ch.number} · ${formatTextLength(originalText)}: ${err instanceof Error ? err.message : "Translation error"}`, "error");
-        toast.error(`Ch. ${ch.number} failed: ${err instanceof Error ? err.message : "Translation error"}`);
-        break;
       }
-    }
-
-    setBulkTranslating(false);
-    setTranslateProgress(`${controller.signal.aborted ? "Stopped" : "Finished"} · ${done} / ${targets.length} translated`);
-    logTranslate(`${controller.signal.aborted ? "Stopped" : "Finished"} · ${done} / ${targets.length} translated`);
-    abortRef.current = null;
-    if (done > 0) {
-      toast.success(`Translated ${done} chapter(s)`);
-      queryClient.invalidateQueries({ queryKey: ["admin-chapters", novel?.id] });
+    } finally {
+      const state = controller.signal.aborted || stoppedOnError ? "Stopped" : "Finished";
+      const summary = `${state} · ${done} translated · ${skipped} skipped · ${failed.length} failed`;
+      setTranslateProgress(summary);
+      logTranslate(summary);
+      setBulkTranslating(false);
+      pausedRef.current = false;
+      setTranslationPaused(false);
+      abortRef.current = null;
+      queryClient.invalidateQueries({ queryKey: ["admin-chapters", novel.id] });
+      if (failed.length) toast.error(`${failed.length} chapter(s) failed. Successful translations were saved.`);
+      else if (done) toast.success(`Translated ${done} chapter(s)`);
     }
   };
 
@@ -455,8 +493,9 @@ function AdminChaptersPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => setLlmOpen(true)} className="border-border gap-1.5 text-xs">
-              <Settings2 className="h-3.5 w-3.5" /> LM Studio Settings
+              <Settings2 className="h-3.5 w-3.5" /> Translation Settings
             </Button>
+            <Button size="sm" variant="outline" disabled={bulkTranslating || isLoading || !chapters.length} onClick={() => openTranslation()} className="gap-1.5 text-xs"><Languages className="h-3.5 w-3.5" />Bulk Translate</Button>
             <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="border-border gap-1.5 text-xs">
               <Download className="h-3.5 w-3.5" /> Import Chapters
             </Button>
@@ -530,7 +569,7 @@ function AdminChaptersPage() {
                   <Square className="h-3 w-3" /> Stop
                 </Button>
               ) : (
-                <Button size="sm" onClick={handleBulkTranslate} className="h-7 bg-success hover:bg-success/90 text-success-foreground gap-1 text-xs">
+                <Button size="sm" onClick={() => openTranslation("selected")} className="h-7 bg-success hover:bg-success/90 text-success-foreground gap-1 text-xs">
                   <Languages className="h-3.5 w-3.5" /> Bulk Translate
                 </Button>
               )}
@@ -644,8 +683,15 @@ function AdminChaptersPage() {
 
       <div className="admin-tools-shell fixed bottom-3 right-3 z-40 flex max-h-[70vh] w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2 overflow-y-auto">
         {!importOpen && (importing || importLogs.length > 0) && <JobActivity title="Chapter import" active={importing} progress={importProgress} entries={importLogs} onStop={() => { crawlAbortRef.current = true; }} onDismiss={() => setImportLogs([])} />}
-        {(bulkTranslating || translateLogs.length > 0) && <JobActivity title="Bulk translation" active={bulkTranslating} progress={translateProgress} entries={translateLogs} onStop={() => abortRef.current?.abort()} onDismiss={() => setTranslateLogs([])} />}
+        {(bulkTranslating || translateLogs.length > 0) && <>
+          <JobActivity title="Bulk translation" active={bulkTranslating} progress={translationPaused ? `Paused · ${translateProgress ?? ""}` : translateProgress} entries={translateLogs} onStop={() => abortRef.current?.abort()} onDismiss={() => { setTranslateLogs([]); setFailedIds([]); }} paused={translationPaused} onPause={toggleTranslationPause} />
+          {!bulkTranslating && failedIds.length > 0 && <Button variant="outline" onClick={() => void handleBulkTranslate(failedIds)}><RotateCcw className="mr-2 h-4 w-4" />Retry {failedIds.length} failed chapter(s)</Button>}
+        </>}
       </div>
+
+      <BulkTranslationDialog open={translateOpen} onOpenChange={setTranslateOpen} options={translateOptions} onOptionsChange={setTranslateOptions} engine={translateEngine} onEngineChange={setTranslateEngine} cleanup={cleanup} onCleanupChange={setCleanup}
+        matched={translationPlan?.matched.length ?? 0} targets={translationPlan?.targets.length ?? 0} skipped={translationPlan?.skippedTranslated ?? 0} empty={translationPlan?.empty.length ?? 0} error={translationError} loading={isLoading || bulkTranslating}
+        onStart={() => void handleBulkTranslate()} onSettings={() => { setTranslateOpen(false); setLlmOpen(true); }} />
 
       {/* Add Chapter Modal */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>

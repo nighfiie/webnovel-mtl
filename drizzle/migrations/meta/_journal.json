@@ -64,6 +64,13 @@
       "when": 1796363786954,
       "tag": "0008_site_settings_logo_path",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796526154121,
+      "tag": "0009_tighten_site_settings_and_logo_reads",
+      "breakpoints": true
     }
   ]
 }

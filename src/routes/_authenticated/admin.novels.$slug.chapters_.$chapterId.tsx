@@ -16,6 +16,9 @@ import { fetchChapterContent, type ScraperEngine } from "@/lib/scraper.functions
 import { useSelectorProfiles, SelectorProfiles } from "@/components/admin/SelectorProfiles";
 import { matchProfile } from "@/lib/scraper-profiles";
 import { stitchChapterPages } from "@/lib/chapter-stitching";
+import { TranslationCleanupFields } from "@/components/admin/TranslationCleanupFields";
+import { useTranslationCleanup } from "@/hooks/use-translation-cleanup";
+import { cleanTranslationBody } from "@/lib/translation-job";
 import { translateChapterText, type TranslationEngine } from "@/lib/translator";
 
 export const Route = createFileRoute("/_authenticated/admin/novels/$slug/chapters_/$chapterId")({
@@ -49,6 +52,7 @@ function AdminEditChapterPage() {
   const [stitchPages, setStitchPages] = useState(true);
   const [fetching, setFetching] = useState(false);
   const [translating, setTranslating] = useState(false);
+  const { cleanup, setCleanup } = useTranslationCleanup(slug);
 
   const { data: novel } = useQuery({
     queryKey: ["novel", slug],
@@ -135,17 +139,21 @@ function AdminEditChapterPage() {
     }
     setTranslating(true);
     try {
+      const originalText = cleanTranslationBody(contentOriginal, [title], cleanup);
+      if (!originalText) throw new Error("No original text remains after exclusions");
       const translated = await translateChapterText({
-        text: contentOriginal,
+        text: originalText,
         engine: translateEngine,
       });
-      setContentTranslated(translated);
+      let newTitle = title;
       if (title.trim()) {
-        try {
-          const t = await translateChapterText({ text: title, engine: translateEngine });
-          if (t.trim()) setTitle(t.trim().split("\n")[0]?.trim() || title);
-        } catch { /* keep original title */ }
+        const t = await translateChapterText({ text: title, engine: translateEngine });
+        newTitle = t.trim().split("\n")[0]?.trim() || title;
       }
+      const cleaned = cleanTranslationBody(translated, [title, newTitle], cleanup);
+      if (!cleaned) throw new Error("Translation is empty after exclusions; existing text was kept");
+      setContentTranslated(cleaned);
+      setTitle(newTitle);
       toast.success(
         translateEngine === "google"
           ? "Translated with Google Translate (0 credits)"
@@ -264,6 +272,7 @@ function AdminEditChapterPage() {
 
           <div className="space-y-2">
             <Label className="text-xs uppercase tracking-wider text-muted-foreground">Single Chapter Translate</Label>
+            <TranslationCleanupFields value={cleanup} onChange={setCleanup} disabled={translating} />
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={translateEngine}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Square, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Pause, Play, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { JobLogEntry } from "@/lib/job-log";
 
@@ -12,11 +12,12 @@ export function JobLog({ entries }: { entries: JobLogEntry[] }) {
     </div>)}
   </div>;
 }
-export function JobActivity({ title, active, progress, entries, onStop, onDismiss }: { title: string; active: boolean; progress: string | null; entries: JobLogEntry[]; onStop: () => void; onDismiss: () => void }) {
+export function JobActivity({ title, active, progress, entries, onStop, onDismiss, paused = false, onPause }: { title: string; active: boolean; progress: string | null; entries: JobLogEntry[]; onStop: () => void; onDismiss: () => void; paused?: boolean; onPause?: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
   return <section aria-label={`${title} activity`} className="rounded-md border border-admin-border bg-admin-surface p-3 text-admin-foreground">
     <div className="flex items-center gap-2">
       <strong className="flex-1 text-sm">{title}</strong>
+      {active && onPause && <Button variant="outline" size="icon" title={paused ? "Resume translation" : "Pause translation"} onClick={onPause}>{paused ? <Play className="h-3 w-3"/> : <Pause className="h-3 w-3"/>}</Button>}
       {active && <Button variant="outline" size="icon" title={`Stop ${title.toLowerCase()}`} onClick={onStop}><Square className="h-3 w-3"/></Button>}
       <Button variant="ghost" size="icon" title={collapsed ? "Expand log" : "Collapse log"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}</Button>
       {!active && <Button variant="ghost" size="icon" title="Dismiss activity" onClick={onDismiss}><X className="h-4 w-4"/></Button>}
